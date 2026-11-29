@@ -70,6 +70,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Sky Scout',
         prizeMoney: 400,
         introDialogue: "The high winds atop Violet Gym test every trainer's footing!",
+        defeatDialogue: "My gusts faded out, yet your stance never wavered once!",
         team: [
           GymPokemonSpec(speciesId: 16, level: 19), // Pidgey
           GymPokemonSpec(speciesId: 163, level: 21), // Hoothoot
@@ -82,6 +83,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Wing Cadet',
         prizeMoney: 500,
         introDialogue: "Those who underestimate bird Pokémon soon find themselves blown away!",
+        defeatDialogue: "Whoa! Turned out I was the one blown clean off the perch!",
         team: [
           GymPokemonSpec(speciesId: 21, level: 19), // Spearow
           GymPokemonSpec(speciesId: 177, level: 20), // Natu
@@ -95,6 +97,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Breeze Tamer',
         prizeMoney: 600,
         introDialogue: "Watch how gracefully our Flying partners dance between cloudbursts!",
+        defeatDialogue: "What a lovely dance—your team grounded our skyward rhythm!",
         team: [
           GymPokemonSpec(speciesId: 165, level: 18), // Ledyba
           GymPokemonSpec(speciesId: 193, level: 19), // Yanma
@@ -109,6 +112,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Falkner\'s Wingman',
         prizeMoney: 750,
         introDialogue: "Prove to me your ground-bound team can even touch Falkner's flock!",
+        defeatDialogue: "You clipped our wings cleanly! Climb up to face Falkner!",
         team: [
           GymPokemonSpec(speciesId: 163, level: 18), // Hoothoot
           GymPokemonSpec(speciesId: 84, level: 19), // Doduo
@@ -204,6 +208,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Forest Entomologist',
         prizeMoney: 650,
         introDialogue: "Don't call them creepy-crawlies! Johto Bug Pokémon are ferocious!",
+        defeatDialogue: "Yikes! Even my sharpest stingers couldn't phase your team!",
         team: [
           GymPokemonSpec(speciesId: 165, level: 24), // Ledyba
           GymPokemonSpec(speciesId: 167, level: 26), // Spinarak
@@ -216,6 +221,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Canopy Twins',
         prizeMoney: 800,
         introDialogue: "Our Bug duo coordinates silk webs faster than the eye can follow!",
+        defeatDialogue: "Tangled in our own silk! That teamwork was totally awesome!",
         team: [
           GymPokemonSpec(speciesId: 165, level: 24), // Ledyba
           GymPokemonSpec(speciesId: 167, level: 25), // Spinarak
@@ -229,6 +235,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Cocoon Collector',
         prizeMoney: 950,
         introDialogue: "Pineco's hard shell shrugs off weak blows before striking back!",
+        defeatDialogue: "Boom goes my defense! You cracked Pineco's shell wide open!",
         team: [
           GymPokemonSpec(speciesId: 12, level: 23), // Butterfree
           GymPokemonSpec(speciesId: 15, level: 24), // Beedrill
@@ -243,6 +250,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Bugsy\'s Research Aide',
         prizeMoney: 1100,
         introDialogue: "Wait till you see our research on Fury Cutter's escalating strike power!",
+        defeatDialogue: "Note to Bugsy: my Fury Cutter data needs serious revision!",
         team: [
           GymPokemonSpec(speciesId: 166, level: 23), // Ledian
           GymPokemonSpec(speciesId: 168, level: 24), // Ariados
@@ -338,6 +346,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Goldenrod Idol',
         prizeMoney: 1000,
         introDialogue: "Don't let cute pink Pokémon fool you—their attacks hit like a meteor!",
+        defeatDialogue: "So cute yet I still lost! Wait till Whitney cheers me up!",
         team: [
           GymPokemonSpec(speciesId: 209, level: 33), // Snubbull
           GymPokemonSpec(speciesId: 162, level: 35), // Furret
@@ -350,6 +359,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Starlet Duelist',
         prizeMoney: 1200,
         introDialogue: "Let's test your nerves against my charming Sentret and Furret!",
+        defeatDialogue: "Oh dear, out-charmed and outmatched! Good luck ahead!",
         team: [
           GymPokemonSpec(speciesId: 161, level: 33), // Sentret
           GymPokemonSpec(speciesId: 162, level: 34), // Furret
@@ -363,6 +373,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Metro Challenger',
         prizeMoney: 1400,
         introDialogue: "Aipom and Togetic pack way more speed than you expect!",
+        defeatDialogue: "Zoomed right past us! Goldenrod's star attraction waits ahead!",
         team: [
           GymPokemonSpec(speciesId: 190, level: 32), // Aipom
           GymPokemonSpec(speciesId: 176, level: 33), // Togetic
@@ -377,6 +388,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Whitney\'s Fan Club',
         prizeMoney: 1650,
         introDialogue: "Wait until you face Miltank's Rollout—even hardened trainers get flattened!",
+        defeatDialogue: "You rolled right over my strategy instead! Try handling Whitney!",
         team: [
           GymPokemonSpec(speciesId: 35, level: 32), // Clefairy
           GymPokemonSpec(speciesId: 40, level: 33), // Wigglytuff
@@ -477,6 +489,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Burned Tower Seer',
         prizeMoney: 1350,
         introDialogue: "Watch your step in the darkness—the abyss gazes back!",
+        defeatDialogue: "A steady flame of courage lights your path... Pass through!",
         team: [
           GymPokemonSpec(speciesId: 92, level: 41), // Gastly
           GymPokemonSpec(speciesId: 93, level: 43), // Haunter
@@ -489,6 +502,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Spirit Whisperer',
         prizeMoney: 1600,
         introDialogue: "Misdreavus delights in eerie cries that freeze challenger resolve!",
+        defeatDialogue: "Oh my, our haunting wails didn't rattle your spirit at all!",
         team: [
           GymPokemonSpec(speciesId: 93, level: 41), // Haunter
           GymPokemonSpec(speciesId: 200, level: 42), // Misdreavus
@@ -502,6 +516,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Tower Ascetic',
         prizeMoney: 1850,
         introDialogue: "Noctowl and Umbreon see through every trick in the midnight fog!",
+        defeatDialogue: "The mist parts before your clarity... Morty awaits inside!",
         team: [
           GymPokemonSpec(speciesId: 164, level: 40), // Noctowl
           GymPokemonSpec(speciesId: 198, level: 41), // Murkrow
@@ -516,6 +531,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Morty\'s Attendant',
         prizeMoney: 2150,
         introDialogue: "The spirits of Ecruteak remember every legend—prove you belong before them!",
+        defeatDialogue: "The old spirits nod in approval. Step before Leader Morty!",
         team: [
           GymPokemonSpec(speciesId: 93, level: 40), // Haunter
           GymPokemonSpec(speciesId: 164, level: 41), // Noctowl
@@ -611,6 +627,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Waterfall Trainee',
         prizeMoney: 1750,
         introDialogue: "Standing beneath Cianwood's freezing waterfall forged our spirits of iron!",
+        defeatDialogue: "Brrr... Looks like I need another hour under the freezing falls!",
         team: [
           GymPokemonSpec(speciesId: 236, level: 49), // Tyrogue
           GymPokemonSpec(speciesId: 237, level: 51), // Hitmontop
@@ -623,6 +640,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Dojo Disciple',
         prizeMoney: 2050,
         introDialogue: "Hoo-hah! Can you endure three relentless spinning kicks in a row?!",
+        defeatDialogue: "Oof! Caught mid-spin! Your timing is pure martial perfection!",
         team: [
           GymPokemonSpec(speciesId: 106, level: 49), // Hitmonlee
           GymPokemonSpec(speciesId: 107, level: 50), // Hitmonchan
@@ -636,6 +654,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Boulder Lifter',
         prizeMoney: 2350,
         introDialogue: "We lift boulders just like Chuck does—feel our dynamic impacts!",
+        defeatDialogue: "Stronger than boulder-crushing arms?! Master Chuck will love this!",
         team: [
           GymPokemonSpec(speciesId: 67, level: 48), // Machoke
           GymPokemonSpec(speciesId: 57, level: 49), // Primeape
@@ -650,6 +669,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Cianwood Senior',
         prizeMoney: 2700,
         introDialogue: "Master Chuck waits past the waterfall! Only true fighters advance!",
+        defeatDialogue: "You've earned passage through the falls! Go test Master Chuck!",
         team: [
           GymPokemonSpec(speciesId: 57, level: 48), // Primeape
           GymPokemonSpec(speciesId: 106, level: 49), // Hitmonlee
@@ -745,6 +765,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Lighthouse Mechanic',
         prizeMoney: 2200,
         introDialogue: "Steel-type armor resists almost everything! Let's see your plan!",
+        defeatDialogue: "Clank! Right through tempered steel—what a clever game plan!",
         team: [
           GymPokemonSpec(speciesId: 81, level: 59), // Magnemite
           GymPokemonSpec(speciesId: 82, level: 61), // Magneton
@@ -757,6 +778,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'S.S. Aqua Guard',
         prizeMoney: 2550,
         introDialogue: "The beacon of Olivine shines thanks to our Ampharos and Steel partners!",
+        defeatDialogue: "The harbor beacon still shines bright for a challenger like you!",
         team: [
           GymPokemonSpec(speciesId: 181, level: 59), // Ampharos
           GymPokemonSpec(speciesId: 205, level: 60), // Forretress
@@ -770,6 +792,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Harbor Benefactor',
         prizeMoney: 2950,
         introDialogue: "Kindly pardon the chill of gleaming steel!",
+        defeatDialogue: "Most gracious duel! May your manners shine just as brightly ahead!",
         team: [
           GymPokemonSpec(speciesId: 95, level: 58), // Onix
           GymPokemonSpec(speciesId: 82, level: 59), // Magneton
@@ -784,6 +807,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Alloy Architect',
         prizeMoney: 3400,
         introDialogue: "Jasmine treats every Steel Pokémon with gentle warmth—and unbreakable resolve!",
+        defeatDialogue: "You matched both steel hardness and gentle kindness—Jasmine awaits!",
         team: [
           GymPokemonSpec(speciesId: 82, level: 58), // Magneton
           GymPokemonSpec(speciesId: 205, level: 59), // Forretress
@@ -879,6 +903,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Snowfield Glider',
         prizeMoney: 2700,
         introDialogue: "Don't slip on our ice floor! My Jynx freezes challengers solid!",
+        defeatDialogue: "Whoops—I was the one who slid right across my own rink!",
         team: [
           GymPokemonSpec(speciesId: 225, level: 69), // Delibird
           GymPokemonSpec(speciesId: 124, level: 71), // Jynx
@@ -891,6 +916,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Ice Path Veteran',
         prizeMoney: 3100,
         introDialogue: "We trained through Ice Path blizzards—your pace will freeze right here!",
+        defeatDialogue: "Melted straight through our blizzard! What fiery determination!",
         team: [
           GymPokemonSpec(speciesId: 86, level: 69), // Seel
           GymPokemonSpec(speciesId: 87, level: 70), // Dewgong
@@ -904,6 +930,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Frost Choreographer',
         prizeMoney: 3600,
         introDialogue: "Winter teaches patience—and rewards decisive Blizzard strikes!",
+        defeatDialogue: "What an elegant thaw... Pryce will appreciate your winter discipline!",
         team: [
           GymPokemonSpec(speciesId: 220, level: 68), // Swinub
           GymPokemonSpec(speciesId: 215, level: 69), // Sneasel
@@ -918,6 +945,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Pryce\'s Senior Pupil',
         prizeMoney: 4100,
         introDialogue: "Few trainers possess the warmth to overcome Pryce's fifty-year chill!",
+        defeatDialogue: "That warmth could melt Mahogany itself! Step up to Pryce!",
         team: [
           GymPokemonSpec(speciesId: 91, level: 68), // Cloyster
           GymPokemonSpec(speciesId: 87, level: 69), // Dewgong
@@ -1013,6 +1041,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Dragon Sanctum Guard',
         prizeMoney: 3300,
         introDialogue: "Dragon Pokémon tolerate no hesitation! Brace for their might!",
+        defeatDialogue: "No hesitation at all—you stared down dragonfire without blinking!",
         team: [
           GymPokemonSpec(speciesId: 147, level: 81), // Dratini
           GymPokemonSpec(speciesId: 148, level: 83), // Dragonair
@@ -1025,6 +1054,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Dragon Tamer',
         prizeMoney: 3850,
         introDialogue: "The elders of Dragon's Den tested us—let's see if you survive!",
+        defeatDialogue: "Truly worthy of the Den! Clair will want to test you personally!",
         team: [
           GymPokemonSpec(speciesId: 117, level: 81), // Seadra
           GymPokemonSpec(speciesId: 130, level: 82), // Gyarados
@@ -1038,6 +1068,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Wyvern Strategist',
         prizeMoney: 4450,
         introDialogue: "Kingdra has only one weakness—good luck cracking its defenses!",
+        defeatDialogue: "Well, there goes my dragon-taming pride... Brilliant battle!",
         team: [
           GymPokemonSpec(speciesId: 148, level: 80), // Dragonair
           GymPokemonSpec(speciesId: 142, level: 81), // Aerodactyl
@@ -1052,6 +1083,7 @@ final List<GymDefinition> johtoGymDefinitions = [
         title: 'Clair\'s First Apprentice',
         prizeMoney: 5100,
         introDialogue: "Beyond this lava bridge stands Clair, proud cousin of Champion Lance!",
+        defeatDialogue: "Cross the bridge with head held high—Clair waits on the far side!",
         team: [
           GymPokemonSpec(speciesId: 117, level: 80), // Seadra
           GymPokemonSpec(speciesId: 148, level: 81), // Dragonair

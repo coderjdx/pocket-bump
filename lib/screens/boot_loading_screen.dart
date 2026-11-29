@@ -119,6 +119,7 @@ class _BootLoadingScreenState extends State<BootLoadingScreen>
       return;
     }
 
+    final Stopwatch elapsed = Stopwatch()..start();
     final Timer watchdog = Timer(const Duration(seconds: 7), _completeBoot);
     const int batchSize = 3;
 
@@ -159,7 +160,10 @@ class _BootLoadingScreenState extends State<BootLoadingScreen>
       _progress = 1.0;
       _statusLabel = 'Ready!';
     });
-    await Future.delayed(const Duration(milliseconds: 160));
+    final int remainingMs = 1150 - elapsed.elapsedMilliseconds;
+    await Future.delayed(
+      Duration(milliseconds: remainingMs > 160 ? remainingMs : 160),
+    );
     _completeBoot();
   }
 

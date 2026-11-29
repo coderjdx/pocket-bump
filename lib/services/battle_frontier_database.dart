@@ -518,12 +518,48 @@ class BattleFrontierDatabase {
     }
 
     const regularChallengers = [
-      (name: 'Ace Trainer Serena', title: 'Tower Challenger', spriteId: 'npc_beauty'),
-      (name: 'Veteran Damian', title: 'Frontier Tactician', spriteId: 'npc_engineer'),
-      (name: 'Psychic Orion', title: 'Mind Duelist', spriteId: 'npc_psychic'),
-      (name: 'Black Belt Katsu', title: 'Tower Striker', spriteId: 'npc_ninja'),
-      (name: 'Cooltrainer Mira', title: 'Frontier Ace', spriteId: 'npc_lass'),
-      (name: 'Mountaineer Brockton', title: 'Tower Guardian', spriteId: 'npc_hiker'),
+      (
+        name: 'Ace Trainer Serena',
+        title: 'Tower Challenger',
+        spriteId: 'npc_beauty',
+        intro: "Every move counts inside the Battle Tower! Show me your synergy!",
+        defeat: "Such poise and precision! You truly deserve that Tower win!",
+      ),
+      (
+        name: 'Veteran Damian',
+        title: 'Frontier Tactician',
+        spriteId: 'npc_engineer',
+        intro: "I've calibrated every matchup in this bracket—let's see you break my plan!",
+        defeat: "Calculations shattered! Your adaptability caught me completely off guard!",
+      ),
+      (
+        name: 'Psychic Orion',
+        title: 'Mind Duelist',
+        spriteId: 'npc_psychic',
+        intro: "I can already sense the flow of this Tower duel... Can you defy it?",
+        defeat: "Wait—my prediction didn't see that switch coming! Well played!",
+      ),
+      (
+        name: 'Black Belt Katsu',
+        title: 'Tower Striker',
+        spriteId: 'npc_ninja',
+        intro: "Through relentless Tower training, our strikes hit like thunder! Brace yourself!",
+        defeat: "Hoo-hah! Your defense stood firm like a mountain boulder!",
+      ),
+      (
+        name: 'Cooltrainer Mira',
+        title: 'Frontier Ace',
+        spriteId: 'npc_lass',
+        intro: "I didn't climb this streak by luck—get ready for a serious clash!",
+        defeat: "What a thrilling duel! Carry that momentum deeper into the Tower!",
+      ),
+      (
+        name: 'Mountaineer Brockton',
+        title: 'Tower Guardian',
+        spriteId: 'npc_hiker',
+        intro: "Climbing the Battle Tower is steeper than Mt. Silver—let's test your grit!",
+        defeat: "Hah! You scaled right past my defenses! Keep marching upward!",
+      ),
     ];
     final trainerMeta = regularChallengers[random.nextInt(regularChallengers.length)];
     final pool = List<FrontierRentalTemplate>.from(_sanitizedRoster)..shuffle(random);
@@ -536,8 +572,8 @@ class BattleFrontierDatabase {
       name: trainerMeta.name,
       title: 'Battle Tower #$streakNumber • ${isDoubles ? '4v4 Doubles' : '3v3 Singles'}',
       spriteId: trainerMeta.spriteId,
-      introDialogue: "Battle Tower Match #$streakNumber! Let's see how far your streak can climb!",
-      defeatDialogue: "What a battle! Keep climbing the Battle Tower!",
+      introDialogue: trainerMeta.intro,
+      defeatDialogue: trainerMeta.defeat,
       isBoss: false,
       team: team,
     );
@@ -595,18 +631,38 @@ class BattleFrontierDatabase {
     }
 
     const scientists = [
-      (name: 'Analyst Evelyn', spriteId: 'npc_beauty'),
-      (name: 'Researcher Galen', spriteId: 'npc_engineer'),
-      (name: 'Rental Ace Theo', spriteId: 'npc_psychic'),
-      (name: 'Tactician Naomi', spriteId: 'npc_lass'),
+      (
+        name: 'Analyst Evelyn',
+        spriteId: 'npc_beauty',
+        intro: "My Factory rental telemetry predicts a 92% win rate for this draft!",
+        defeat: "Well, there goes my spreadsheet! Brilliant rental synergy!",
+      ),
+      (
+        name: 'Researcher Galen',
+        spriteId: 'npc_engineer',
+        intro: "Let's stress-test our drafted teams under real Factory pressure!",
+        defeat: "Fascinating data! Your draft completely outperformed my hypothesis!",
+      ),
+      (
+        name: 'Rental Ace Theo',
+        spriteId: 'npc_psychic',
+        intro: "I know every rental set in this building—let's see how you pilot yours!",
+        defeat: "You read my rental coverage even better than I did! Trade away!",
+      ),
+      (
+        name: 'Tactician Naomi',
+        spriteId: 'npc_lass',
+        intro: "Drafting's only half the Battle Factory—execution decides the rest!",
+        defeat: "Clean pivots from start to finish! You earned your Factory pick!",
+      ),
     ];
     final picked = scientists[random.nextInt(scientists.length)];
     return FrontierOpponent(
       name: picked.name,
       title: 'Battle Factory #$streakNumber • ${isDoubles ? '4v4 Doubles' : '3v3 Singles'}',
       spriteId: picked.spriteId,
-      introDialogue: "Factory Match #$streakNumber! Let's pit our drafted rentals head-to-head!",
-      defeatDialogue: "Impressive adaptation! Feel free to trade for one of my rentals!",
+      introDialogue: picked.intro,
+      defeatDialogue: picked.defeat,
       isBoss: false,
       team: team,
     );

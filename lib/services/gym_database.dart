@@ -187,6 +187,7 @@ class GymDatabase {
           title: 'Gym Junior Trainer',
           prizeMoney: 400,
           introDialogue: "Stop right there! You're ten thousand light-years from facing Brock!",
+          defeatDialogue: "Wait—light-years measure distance, not time! Go ahead and face Brock!",
           team: [
             GymPokemonSpec(speciesId: 27, level: 19), // Sandshrew
             GymPokemonSpec(speciesId: 74, level: 21), // Geodude
@@ -199,6 +200,7 @@ class GymDatabase {
           title: 'Mountain Man',
           prizeMoney: 500,
           introDialogue: "My rock Pokémon have high defense! Can you scratch them?",
+          defeatDialogue: "Ouch! Right through solid rock—my hikers' pride is cracked!",
           team: [
             GymPokemonSpec(speciesId: 111, level: 19), // Rhyhorn
             GymPokemonSpec(speciesId: 140, level: 20), // Kabuto
@@ -212,6 +214,7 @@ class GymDatabase {
           title: 'Gym Trainer',
           prizeMoney: 600,
           introDialogue: "Watch out for sand attack! My Sandshrew and Sandslash are super swift!",
+          defeatDialogue: "Whoosh! Even with sand flying, your aim never missed once!",
           team: [
             GymPokemonSpec(speciesId: 50, level: 18), // Diglett
             GymPokemonSpec(speciesId: 138, level: 19), // Omanyte
@@ -226,6 +229,7 @@ class GymDatabase {
           title: 'Brock\'s Apprentice',
           prizeMoney: 750,
           introDialogue: "If you can't beat me, you'll never survive Brock's Onix!",
+          defeatDialogue: "Tch... You've got real grit. Brock might actually enjoy this fight!",
           team: [
             GymPokemonSpec(speciesId: 104, level: 18), // Cubone
             GymPokemonSpec(speciesId: 140, level: 19), // Kabuto
@@ -320,6 +324,7 @@ class GymDatabase {
           title: 'Poolside Athlete',
           prizeMoney: 650,
           introDialogue: "Splash! Let's see if your team knows how to swim!",
+          defeatDialogue: "Blub... Looks like I was the one who got swept out of the pool!",
           team: [
             GymPokemonSpec(speciesId: 116, level: 24), // Horsea
             GymPokemonSpec(speciesId: 118, level: 26), // Goldeen
@@ -332,6 +337,7 @@ class GymDatabase {
           title: 'Ocean Sailor',
           prizeMoney: 800,
           introDialogue: "Anchors aweigh! My water partners won't take it easy on you!",
+          defeatDialogue: "Whoa, heavy weather! My water crew has to drop anchor for now!",
           team: [
             GymPokemonSpec(speciesId: 72, level: 24), // Tentacool
             GymPokemonSpec(speciesId: 116, level: 25), // Horsea
@@ -345,6 +351,7 @@ class GymDatabase {
           title: 'Cerulean Swimmer',
           prizeMoney: 950,
           introDialogue: "My Water Pokémon will wash you right out of our gym pool!",
+          defeatDialogue: "Splashed cleanly out! Your squad handles surging waves with style!",
           team: [
             GymPokemonSpec(speciesId: 54, level: 23), // Psyduck
             GymPokemonSpec(speciesId: 98, level: 24), // Krabby
@@ -359,6 +366,7 @@ class GymDatabase {
           title: 'Gym Sensational Sister',
           prizeMoney: 1100,
           introDialogue: "Misty is tough, but you'll have to get past our synchronized defense first!",
+          defeatDialogue: "Our rhythm broke completely! You're more than ready for Misty!",
           team: [
             GymPokemonSpec(speciesId: 116, level: 23), // Horsea
             GymPokemonSpec(speciesId: 86, level: 24), // Seel
@@ -453,6 +461,7 @@ class GymDatabase {
           title: 'Naval Recruit',
           prizeMoney: 1000,
           introDialogue: "Lt. Surge taught me the shock-and-awe combat doctrine!",
+          defeatDialogue: "Sir, yes sir—short-circuited! Your tactics broke my whole charge!",
           team: [
             GymPokemonSpec(speciesId: 125, level: 33), // Electabuzz
             GymPokemonSpec(speciesId: 25, level: 35), // Pikachu
@@ -465,6 +474,7 @@ class GymDatabase {
           title: 'Power Plant Tech',
           prizeMoney: 1200,
           introDialogue: "High voltage warning! Magnemite and Magneton are fully charged!",
+          defeatDialogue: "Breaker tripped! All backup generators are offline—you win!",
           team: [
             GymPokemonSpec(speciesId: 100, level: 33), // Voltorb
             GymPokemonSpec(speciesId: 81, level: 34), // Magnemite
@@ -478,6 +488,7 @@ class GymDatabase {
           title: 'Army Veteran',
           prizeMoney: 1400,
           introDialogue: "War is rough, rookie! Prepare for rapid electric fire!",
+          defeatDialogue: "Not bad, rookie! You dodged every volley and earned my respect!",
           team: [
             GymPokemonSpec(speciesId: 125, level: 32), // Electabuzz
             GymPokemonSpec(speciesId: 25, level: 33), // Pikachu
@@ -492,6 +503,7 @@ class GymDatabase {
           title: 'Sound & Surge',
           prizeMoney: 1650,
           introDialogue: "Can you hear that hum? It's the electric current ready to buzz you!",
+          defeatDialogue: "Static silence... You grounded my entire voltage riff!",
           team: [
             GymPokemonSpec(speciesId: 100, level: 32), // Voltorb
             GymPokemonSpec(speciesId: 81, level: 33), // Magnemite
@@ -586,6 +598,7 @@ class GymDatabase {
           title: 'Flower Arranger',
           prizeMoney: 1350,
           introDialogue: "Welcome to our botanical paradise! Watch out for sweet scents!",
+          defeatDialogue: "My petals wilted fast... Please enjoy the rest of our serene garden!",
           team: [
             GymPokemonSpec(speciesId: 70, level: 41), // Weepinbell
             GymPokemonSpec(speciesId: 44, level: 43), // Gloom
@@ -598,6 +611,7 @@ class GymDatabase {
           title: 'Floral Designer',
           prizeMoney: 1600,
           introDialogue: "Our petals hide sharp thorns and paralyzing spores!",
+          defeatDialogue: "Oh my! You pruned past every thorn without a single scratch!",
           team: [
             GymPokemonSpec(speciesId: 44, level: 41), // Gloom
             GymPokemonSpec(speciesId: 70, level: 42), // Weepinbell
@@ -611,6 +625,7 @@ class GymDatabase {
           title: 'Nature Scout',
           prizeMoney: 1850,
           introDialogue: "My Bulbasaur line has blossomed under Erika's serene guidance!",
+          defeatDialogue: "Even in full bloom, we couldn't outshine your battle warmth!",
           team: [
             GymPokemonSpec(speciesId: 1, level: 40), // Bulbasaur
             GymPokemonSpec(speciesId: 2, level: 41), // Ivysaur
@@ -625,6 +640,7 @@ class GymDatabase {
           title: 'Celadon Elite',
           prizeMoney: 2150,
           introDialogue: "Only those who respect the delicate strength of flora may challenge the mistress!",
+          defeatDialogue: "You cherish your Pokémon deeply—Erika will welcome your challenge!",
           team: [
             GymPokemonSpec(speciesId: 114, level: 40), // Tangela
             GymPokemonSpec(speciesId: 70, level: 41), // Weepinbell
@@ -719,6 +735,7 @@ class GymDatabase {
           title: 'Ninja Illusionist',
           prizeMoney: 1750,
           introDialogue: "Fwahaha! The invisible walls are just the first of my illusions!",
+          defeatDialogue: "Gah! You saw straight through my smoke and mirrors!",
           team: [
             GymPokemonSpec(speciesId: 97, level: 49), // Hypno
             GymPokemonSpec(speciesId: 64, level: 51), // Kadabra
@@ -731,6 +748,7 @@ class GymDatabase {
           title: 'Beast Ninja',
           prizeMoney: 2050,
           introDialogue: "Venom courses through my serpentine companions!",
+          defeatDialogue: "Hiss... My toxins couldn't wear down your team's resolve!",
           team: [
             GymPokemonSpec(speciesId: 34, level: 49), // Nidoking
             GymPokemonSpec(speciesId: 24, level: 50), // Arbok
@@ -744,6 +762,7 @@ class GymDatabase {
           title: 'Hypnotic Master',
           prizeMoney: 2350,
           introDialogue: "Can your mind resist sleep while toxins sap your vitality?",
+          defeatDialogue: "Incredible! Both my hypnosis and venom tricks were completely foiled!",
           team: [
             GymPokemonSpec(speciesId: 42, level: 48), // Golbat
             GymPokemonSpec(speciesId: 96, level: 49), // Drowzee
@@ -758,6 +777,7 @@ class GymDatabase {
           title: 'Shadow Disciple',
           prizeMoney: 2700,
           introDialogue: "Koga's ninja techniques have been passed down for four centuries!",
+          defeatDialogue: "You countered four centuries of shinobi craft! Advance to Master Koga!",
           team: [
             GymPokemonSpec(speciesId: 109, level: 48), // Koffing
             GymPokemonSpec(speciesId: 88, level: 49), // Grimer
@@ -852,6 +872,7 @@ class GymDatabase {
           title: 'Telekinetic Adept',
           prizeMoney: 2200,
           introDialogue: "I can read your mind! You are wondering if you can defeat me!",
+          defeatDialogue: "Whoa! I didn't foresee how fierce your next move would be!",
           team: [
             GymPokemonSpec(speciesId: 64, level: 59), // Kadabra
             GymPokemonSpec(speciesId: 122, level: 61), // Mr. Mime
@@ -864,6 +885,7 @@ class GymDatabase {
           title: 'Medium of Spirits',
           prizeMoney: 2550,
           introDialogue: "The unseen realm bows to Sabrina's overwhelming psionic will!",
+          defeatDialogue: "The spirits whisper that your bond shines even brighter than psionics...",
           team: [
             GymPokemonSpec(speciesId: 92, level: 59), // Gastly
             GymPokemonSpec(speciesId: 93, level: 60), // Haunter
@@ -877,6 +899,7 @@ class GymDatabase {
           title: 'Mind Bender',
           prizeMoney: 2950,
           introDialogue: "Physical attacks cannot breach a focused telepathic mind!",
+          defeatDialogue: "Impossible! My telepathic barrier shattered cleanly on impact!",
           team: [
             GymPokemonSpec(speciesId: 79, level: 58), // Slowpoke
             GymPokemonSpec(speciesId: 103, level: 59), // Exeggutor
@@ -891,6 +914,7 @@ class GymDatabase {
           title: 'High Esper',
           prizeMoney: 3400,
           introDialogue: "Sabrina foresaw your arrival three days ago. Your defeat was also predicted!",
+          defeatDialogue: "Wait—my vision clouded?! Somehow you rewrote fate itself!",
           team: [
             GymPokemonSpec(speciesId: 64, level: 58), // Kadabra
             GymPokemonSpec(speciesId: 97, level: 59), // Hypno
@@ -985,6 +1009,7 @@ class GymDatabase {
           title: 'Torchbearer',
           prizeMoney: 2700,
           introDialogue: "Quiz time! Does fire burn? You're about to find out first hand!",
+          defeatDialogue: "Bzzzt! Wrong answer on my own quiz—your team handled the heat!",
           team: [
             GymPokemonSpec(speciesId: 58, level: 69), // Growlithe
             GymPokemonSpec(speciesId: 38, level: 71), // Ninetales
@@ -997,6 +1022,7 @@ class GymDatabase {
           title: 'Thermodynamics Researcher',
           prizeMoney: 3100,
           introDialogue: "The combustion reaction in Ninetales' nine tails is mathematically sublime!",
+          defeatDialogue: "My calculations missed a variable—your victory is empirically proven!",
           team: [
             GymPokemonSpec(speciesId: 37, level: 69), // Vulpix
             GymPokemonSpec(speciesId: 136, level: 70), // Flareon
@@ -1010,6 +1036,7 @@ class GymDatabase {
           title: 'Fire Thief',
           prizeMoney: 3600,
           introDialogue: "Can your Pokémon withstand a 10,000-degree blaze?",
+          defeatDialogue: "Foiled again! You extinguished my blaze like it was a birthday candle!",
           team: [
             GymPokemonSpec(speciesId: 77, level: 68), // Ponyta
             GymPokemonSpec(speciesId: 58, level: 69), // Growlithe
@@ -1024,6 +1051,7 @@ class GymDatabase {
           title: 'Volcano Expert',
           prizeMoney: 4100,
           introDialogue: "Magmar's body burns brighter than magma! You better bring Burn Heal!",
+          defeatDialogue: "Whoa, cooled right down! Blaine's riddle arena awaits ahead!",
           team: [
             GymPokemonSpec(speciesId: 38, level: 68), // Ninetales
             GymPokemonSpec(speciesId: 136, level: 69), // Flareon
@@ -1118,6 +1146,7 @@ class GymDatabase {
           title: 'Beast Master',
           prizeMoney: 3300,
           introDialogue: "The Viridian Gym was closed for so long... Now only the elite may tread here!",
+          defeatDialogue: "Clearly you belong among the elite... Tread carefully ahead!",
           team: [
             GymPokemonSpec(speciesId: 24, level: 81), // Arbok
             GymPokemonSpec(speciesId: 128, level: 83), // Tauros
@@ -1130,6 +1159,7 @@ class GymDatabase {
           title: 'Dojo Champion',
           prizeMoney: 3850,
           introDialogue: "Earth and martial arts unite! We will crush your defenses to gravel!",
+          defeatDialogue: "Osu! My stance crumbled under your earth-shaking counterattack!",
           team: [
             GymPokemonSpec(speciesId: 67, level: 81), // Machoke
             GymPokemonSpec(speciesId: 57, level: 82), // Primeape
@@ -1143,6 +1173,7 @@ class GymDatabase {
           title: 'Gym Enforcer',
           prizeMoney: 4450,
           introDialogue: "Rhydon's armor cannot be pierced by ordinary strikes! Tremble!",
+          defeatDialogue: "Unbelievable! You shattered armor thicker than bedrock!",
           team: [
             GymPokemonSpec(speciesId: 105, level: 80), // Marowak
             GymPokemonSpec(speciesId: 111, level: 81), // Rhyhorn
@@ -1157,6 +1188,7 @@ class GymDatabase {
           title: 'Giovanni\'s Right Hand',
           prizeMoney: 5100,
           introDialogue: "You stand before the gateway to the Pokémon League! Show me your absolute peak!",
+          defeatDialogue: "What overwhelming power! Face the Boss behind the throne—if you dare!",
           team: [
             GymPokemonSpec(speciesId: 33, level: 80), // Nidorino
             GymPokemonSpec(speciesId: 75, level: 81), // Graveler
