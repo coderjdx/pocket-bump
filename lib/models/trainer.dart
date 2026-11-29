@@ -15,6 +15,7 @@ import 'trainer_avatar.dart';
 class Trainer extends ChangeNotifier {
   static const String _saveKey = 'pocket_bump_save_v1';
   static const String _backupSaveKey = 'pocket_bump_save_backup';
+  static const String _preMigrationSaveKey = 'pocket_bump_save_pre_migration';
   static const int currentSchemaVersion = 2;
   static const int maxEncounterSteps = RegionSave.maxEncounterSteps;
   static const int numPcBoxes = RegionSave.numPcBoxes;
@@ -49,6 +50,9 @@ class Trainer extends ChangeNotifier {
   List<PokemonInstance>? _battlePartyOverride;
   bool _suppressBadgeBonuses = false;
   bool hp10MigrationApplied = true;
+  bool expShareGym1MigrationApplied = true;
+  bool startingMoney10kApplied = true;
+  Future<void> _saveQueue = Future<void>.value();
 
   Trainer({
     required this.name,
@@ -73,7 +77,7 @@ class Trainer extends ChangeNotifier {
     int iceHeals = 0,
     int fullHeals = 0,
     int fullRestores = 0,
-    int money = 3000,
+    int money = 10000,
     this.totalSteps = 0,
     this.dailySteps = 0,
     String? lastStepDate,
@@ -825,7 +829,7 @@ class Trainer extends ChangeNotifier {
     if (gymId < 8) {
       unlockedGymIds.add(gymId + 1);
     }
-    if (gymId == 8 && firstClear) {
+    if (gymId == 1 && firstClear) {
       expShareEnabled = true;
     }
     notifyListeners();
@@ -866,7 +870,7 @@ class Trainer extends ChangeNotifier {
   }
 
   bool get hasEarthBadge => clearedGymIds.contains(8);
-  bool get hasExpShare => hasEarthBadge;
+  bool get hasExpShare => clearedGymIds.contains(1);
   bool get isExpShareActive => hasExpShare && expShareEnabled;
   bool get isVictoryRoadUnlocked => clearedGymIds.length >= 8;
   bool get isChampion => championClears > 0;
@@ -1614,6 +1618,8 @@ class Trainer extends ChangeNotifier {
     return {
       'schemaVersion': currentSchemaVersion,
       'hp10MigrationApplied': hp10MigrationApplied,
+      'expShareGym1MigrationApplied': expShareGym1MigrationApplied,
+      'startingMoney10kApplied': startingMoney10kApplied,
       'savedAt': DateTime.now().toUtc().toIso8601String(),
       'name': name,
       'accountId': accountId,
@@ -1672,11 +1678,16 @@ class Trainer extends ChangeNotifier {
             .map((s) => s.toUpperCase())
             .toSet();
 
-    final rawRivals = json['rivals'] as List<dynamic>? ?? const [];
+    final rawRivals = json['rivals'] is List
+        ? json['rivals'] as List<dynamic>
+        : const <dynamic>[];
     final loadedRivals = <RivalRecord>[];
     for (final item in rawRivals) {
       if (item is Map) {
-        loadedRivals.add(RivalRecord.fromJson(Map<String, dynamic>.from(item)));
+        try {
+          loadedRivals
+              .add(RivalRecord.fromJson(Map<String, dynamic>.from(item)));
+        } catch (_) {}
       }
     }
     loadedRivals.sort((a, b) => b.lastBattledAt.compareTo(a.lastBattledAt));
@@ -1687,13 +1698,15 @@ class Trainer extends ChangeNotifier {
       regionSaves = {};
       rawRegions.forEach((key, val) {
         if (val is Map) {
-          final reg = GameRegionExtension.fromStorageKey(key.toString());
-          regionSaves[reg] = RegionSave.fromJson(
-            reg,
-            Map<String, dynamic>.from(val),
-            defaultOtName: name,
-            defaultOtId: accountId,
-          );
+          try {
+            final reg = GameRegionExtension.fromStorageKey(key.toString());
+            regionSaves[reg] = RegionSave.fromJson(
+              reg,
+              Map<String, dynamic>.from(val),
+              defaultOtName: name,
+              defaultOtId: accountId,
+            );
+          } catch (_) {}
         }
       });
       if (regionSaves.isEmpty) {
@@ -1745,21 +1758,30 @@ class Trainer extends ChangeNotifier {
       frontierFactoryBestDoubles =
           max(0, (fMap['factoryBestDoubles'] as num?)?.toInt() ?? 0);
       frontierCustomItems = {};
-      final rawFItems = fMap['customItems'] as Map<String, dynamic>? ?? {};
+      final rawFItems = fMap['customItems'] is Map
+          ? Map<String, dynamic>.from(fMap['customItems'] as Map)
+          : const <String, dynamic>{};
       rawFItems.forEach((k, v) {
         if (v is num && v.toInt() > 0) {
           frontierCustomItems[k] = v.toInt().clamp(0, 99);
         }
       });
       frontierParty = [];
-      for (final item in (fMap['party'] as List<dynamic>? ?? const [])) {
+      final rawFParty = fMap['party'] is List
+          ? fMap['party'] as List<dynamic>
+          : const <dynamic>[];
+      for (final item in rawFParty) {
         if (item is Map) {
-          frontierParty
-              .add(PokemonInstance.fromJson(Map<String, dynamic>.from(item)));
+          try {
+            frontierParty
+                .add(PokemonInstance.fromJson(Map<String, dynamic>.from(item)));
+          } catch (_) {}
         }
         if (frontierParty.length >= 6) break;
       }
-      final rawFBoxes = fMap['pcBoxes'] as List<dynamic>? ?? const [];
+      final rawFBoxes = fMap['pcBoxes'] is List
+          ? fMap['pcBoxes'] as List<dynamic>
+          : const <dynamic>[];
       frontierPcBoxes = List.generate(numPcBoxes, (boxIdx) {
         if (boxIdx >= rawFBoxes.length || rawFBoxes[boxIdx] is! List) {
           return <PokemonInstance>[];
@@ -1767,7 +1789,10 @@ class Trainer extends ChangeNotifier {
         final box = <PokemonInstance>[];
         for (final item in (rawFBoxes[boxIdx] as List<dynamic>)) {
           if (item is Map) {
-            box.add(PokemonInstance.fromJson(Map<String, dynamic>.from(item)));
+            try {
+              box.add(
+                  PokemonInstance.fromJson(Map<String, dynamic>.from(item)));
+            } catch (_) {}
           }
           if (box.length >= maxPokemonPerBox) break;
         }
@@ -1815,17 +1840,102 @@ class Trainer extends ChangeNotifier {
       hp10MigrationApplied = true;
     }
 
+    expShareGym1MigrationApplied = json['expShareGym1MigrationApplied'] == true;
+    if (!expShareGym1MigrationApplied) {
+      for (final save in regionSaves.values) {
+        if (save.clearedGymIds.contains(1) &&
+            !save.clearedGymIds.contains(8) &&
+            !save.expShareEnabled) {
+          save.expShareEnabled = true;
+        }
+      }
+      expShareGym1MigrationApplied = true;
+    }
+
+    startingMoney10kApplied = json['startingMoney10kApplied'] == true;
+    if (!startingMoney10kApplied) {
+      for (final save in regionSaves.values) {
+        if (save.party.isNotEmpty) {
+          save.money += 7000;
+        }
+      }
+      startingMoney10kApplied = true;
+    }
+
     _syncDailyRollover();
   }
 
-  Future<void> saveProgress() async {
-    if (!hasAnySaveData) return;
+  Future<void> saveProgress() {
+    if (!hasAnySaveData) return Future<void>.value();
+    _saveQueue = _saveQueue.then((_) async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final encoded = jsonEncode(toJson());
+        if (encoded.isEmpty) return;
+        final savedPrimary = await prefs.setString(_saveKey, encoded);
+        if (savedPrimary) {
+          await prefs.setString(_backupSaveKey, encoded);
+        }
+      } catch (_) {}
+    });
+    return _saveQueue;
+  }
+
+  String exportSaveCode() {
+    final rawJson = jsonEncode(toJson());
+    return 'PB1:${base64UrlEncode(utf8.encode(rawJson))}';
+  }
+
+  static ({Trainer? trainer, String? error}) parseSaveCode(String rawInput) {
+    final trimmed = rawInput.trim();
+    if (trimmed.isEmpty) {
+      return (trainer: null, error: 'Please paste a Save Code first.');
+    }
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(toJson());
-      await prefs.setString(_saveKey, encoded);
-      await prefs.setString(_backupSaveKey, encoded);
-    } catch (_) {}
+      String jsonStr;
+      if (trimmed.startsWith('{')) {
+        jsonStr = trimmed;
+      } else {
+        final payload =
+            trimmed.startsWith('PB1:') ? trimmed.substring(4).trim() : trimmed;
+        final cleaned = payload.replaceAll(RegExp(r'\s+'), '');
+        final bytes = base64Url.decode(base64Url.normalize(cleaned));
+        jsonStr = utf8.decode(bytes);
+      }
+      final decoded = jsonDecode(jsonStr);
+      if (decoded is! Map) {
+        return (trainer: null, error: 'Invalid Save Code format.');
+      }
+      final trainer = Trainer(name: 'Red');
+      trainer.applyFromJson(Map<String, dynamic>.from(decoded));
+      if (!trainer.hasAnySaveData) {
+        return (
+          trainer: null,
+          error: 'This Save Code contains no Pokémon or adventure data.',
+        );
+      }
+      return (trainer: trainer, error: null);
+    } catch (_) {
+      return (
+        trainer: null,
+        error: 'Could not decode Save Code. Check that you copied the full code.',
+      );
+    }
+  }
+
+  Future<bool> importFromParsedTrainer(Trainer imported) async {
+    _suppressAutoSave = true;
+    try {
+      applyFromJson(imported.toJson());
+      _suppressAutoSave = false;
+      if (!hasAnySaveData) return false;
+      await saveProgress();
+      super.notifyListeners();
+      return true;
+    } catch (_) {
+      _suppressAutoSave = false;
+      return false;
+    }
   }
 
   @override
@@ -1839,16 +1949,29 @@ class Trainer extends ChangeNotifier {
   static Future<Trainer> loadOrCreate() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_saveKey) ?? prefs.getString(_backupSaveKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map) {
+      for (final key in const [
+        _saveKey,
+        _backupSaveKey,
+        _preMigrationSaveKey,
+      ]) {
+        final raw = prefs.getString(key);
+        if (raw == null || raw.isEmpty) continue;
+        try {
+          final decoded = jsonDecode(raw);
+          if (decoded is! Map) continue;
           final decodedMap = Map<String, dynamic>.from(decoded);
           final bool hadHp10Migration =
               decodedMap['hp10MigrationApplied'] == true;
-          final rawUnlocked = decodedMap['unlockedRegions'] as List<dynamic>? ??
-              const <dynamic>[];
-          final rawRegionsMap = decodedMap['regions'] as Map?;
+          final bool hadExpShareGym1 =
+              decodedMap['expShareGym1MigrationApplied'] == true;
+          final bool hadMoney10k =
+              decodedMap['startingMoney10kApplied'] == true;
+          final rawUnlocked = decodedMap['unlockedRegions'] is List
+              ? decodedMap['unlockedRegions'] as List<dynamic>
+              : const <dynamic>[];
+          final rawRegionsMap = decodedMap['regions'] is Map
+              ? decodedMap['regions'] as Map
+              : null;
           final bool hadRawJohto = rawUnlocked.contains('johto') ||
               (rawRegionsMap != null && rawRegionsMap.containsKey('johto')) ||
               decodedMap['activeRegion'] == 'johto';
@@ -1857,12 +1980,18 @@ class Trainer extends ChangeNotifier {
           if (trainer.hasAnySaveData) {
             final bool repairedJohtoPolluted =
                 hadRawJohto && !trainer.isRegionUnlocked(GameRegion.johto);
-            if (!hadHp10Migration || repairedJohtoPolluted) {
+            if (!hadHp10Migration ||
+                !hadExpShareGym1 ||
+                !hadMoney10k ||
+                repairedJohtoPolluted) {
+              if ((prefs.getString(_preMigrationSaveKey) ?? '').isEmpty) {
+                await prefs.setString(_preMigrationSaveKey, raw);
+              }
               await trainer.saveProgress();
             }
             return trainer;
           }
-        }
+        } catch (_) {}
       }
     } catch (_) {}
     return Trainer(name: 'Red');
@@ -1874,6 +2003,7 @@ class Trainer extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_saveKey);
       await prefs.remove(_backupSaveKey);
+      await prefs.remove(_preMigrationSaveKey);
       await prefs.remove('pb_step_last_hw_steps');
       await prefs.remove('pb_step_last_hw_date');
       await prefs.remove('pb_step_pending_hc_credit');
@@ -1898,6 +2028,8 @@ class Trainer extends ChangeNotifier {
     frontierFactoryBestSingles = 0;
     frontierFactoryBestDoubles = 0;
     hp10MigrationApplied = true;
+    expShareGym1MigrationApplied = true;
+    startingMoney10kApplied = true;
     _suppressAutoSave = false;
     super.notifyListeners();
   }

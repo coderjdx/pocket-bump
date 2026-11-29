@@ -1036,7 +1036,9 @@ class PokemonInstance {
     final List<Move> restoredMoves = [];
     final rawMoves = json['moves'] as List<dynamic>? ?? const [];
     for (final item in rawMoves) {
-      final String? moveId = item is Map ? item['id'] as String? : item as String?;
+      final String? moveId = item is Map
+          ? (item['id'] is String ? item['id'] as String : null)
+          : (item is String ? item : null);
       final template = moveId != null ? PokedexDatabase.moves[moveId] : null;
       if (template != null) {
         final copy = template.copy();

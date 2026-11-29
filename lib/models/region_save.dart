@@ -76,7 +76,7 @@ class RegionSave {
     this.iceHeals = 0,
     this.fullHeals = 0,
     this.fullRestores = 0,
-    this.money = 3000,
+    this.money = 10000,
     this.encounterSteps = 0,
     this.badges = 0,
     Set<int>? seenSpeciesIds,
@@ -143,7 +143,7 @@ class RegionSave {
   }
 
   bool get isChampion => championClears > 0;
-  bool get hasExpShare => clearedGymIds.contains(8);
+  bool get hasExpShare => clearedGymIds.contains(1);
 
   int? findAvailablePcBox([int? preferredIndex]) {
     if (preferredIndex != null) {
@@ -236,7 +236,9 @@ class RegionSave {
             .toSet();
 
     final gymSteps = <int, int>{};
-    final rawGymSteps = json['gymTodaySteps'] as Map<String, dynamic>? ?? {};
+    final rawGymSteps = json['gymTodaySteps'] is Map
+        ? Map<String, dynamic>.from(json['gymTodaySteps'] as Map)
+        : const <String, dynamic>{};
     rawGymSteps.forEach((k, v) {
       final gid = int.tryParse(k);
       if (gid != null && v is num) {
@@ -245,7 +247,9 @@ class RegionSave {
     });
 
     final loadedCustom = <String, int>{};
-    final rawCustom = json['customItems'] as Map<String, dynamic>? ?? {};
+    final rawCustom = json['customItems'] is Map
+        ? Map<String, dynamic>.from(json['customItems'] as Map)
+        : const <String, dynamic>{};
     rawCustom.forEach((k, v) {
       if (v is num && v.toInt() > 0) {
         final itemDef = ItemDatabase.byId(k);
@@ -268,20 +272,26 @@ class RegionSave {
     if (champClears > 0) vrCleared = true;
 
     final loadedParty = <PokemonInstance>[];
-    for (final item in (json['party'] as List<dynamic>? ?? const [])) {
+    for (final item in (json['party'] is List
+        ? json['party'] as List<dynamic>
+        : const <dynamic>[])) {
       if (item is Map) {
-        final mon = PokemonInstance.fromJson(Map<String, dynamic>.from(item));
-        if (mon.originalTrainerName == null ||
-            mon.originalTrainerName!.trim().isEmpty) {
-          mon.originalTrainerName = defaultOtName;
-          mon.originalTrainerId = defaultOtId;
-        }
-        loadedParty.add(mon);
+        try {
+          final mon = PokemonInstance.fromJson(Map<String, dynamic>.from(item));
+          if (mon.originalTrainerName == null ||
+              mon.originalTrainerName!.trim().isEmpty) {
+            mon.originalTrainerName = defaultOtName;
+            mon.originalTrainerId = defaultOtId;
+          }
+          loadedParty.add(mon);
+        } catch (_) {}
       }
       if (loadedParty.length >= 6) break;
     }
 
-    final rawBoxes = json['pcBoxes'] as List<dynamic>? ?? const [];
+    final rawBoxes = json['pcBoxes'] is List
+        ? json['pcBoxes'] as List<dynamic>
+        : const <dynamic>[];
     final loadedBoxes = List.generate(numPcBoxes, (boxIdx) {
       if (boxIdx >= rawBoxes.length || rawBoxes[boxIdx] is! List) {
         return <PokemonInstance>[];
@@ -290,13 +300,16 @@ class RegionSave {
       final box = <PokemonInstance>[];
       for (final item in rawBox) {
         if (item is Map) {
-          final mon = PokemonInstance.fromJson(Map<String, dynamic>.from(item));
-          if (mon.originalTrainerName == null ||
-              mon.originalTrainerName!.trim().isEmpty) {
-            mon.originalTrainerName = defaultOtName;
-            mon.originalTrainerId = defaultOtId;
-          }
-          box.add(mon);
+          try {
+            final mon =
+                PokemonInstance.fromJson(Map<String, dynamic>.from(item));
+            if (mon.originalTrainerName == null ||
+                mon.originalTrainerName!.trim().isEmpty) {
+              mon.originalTrainerName = defaultOtName;
+              mon.originalTrainerId = defaultOtId;
+            }
+            box.add(mon);
+          } catch (_) {}
         }
         if (box.length >= maxPokemonPerBox) break;
       }
@@ -304,16 +317,24 @@ class RegionSave {
     });
 
     final loadedEggs = <MysteryEgg>[];
-    for (final item in (json['mysteryEggs'] as List<dynamic>? ?? const [])) {
+    for (final item in (json['mysteryEggs'] is List
+        ? json['mysteryEggs'] as List<dynamic>
+        : const <dynamic>[])) {
       if (item is Map) {
-        loadedEggs.add(MysteryEgg.fromJson(Map<String, dynamic>.from(item)));
+        try {
+          loadedEggs.add(MysteryEgg.fromJson(Map<String, dynamic>.from(item)));
+        } catch (_) {}
       }
     }
 
     final rawIncubating = json['incubatingEgg'];
-    final MysteryEgg? restoredIncubating = rawIncubating is Map
-        ? MysteryEgg.fromJson(Map<String, dynamic>.from(rawIncubating))
-        : null;
+    MysteryEgg? restoredIncubating;
+    if (rawIncubating is Map) {
+      try {
+        restoredIncubating =
+            MysteryEgg.fromJson(Map<String, dynamic>.from(rawIncubating));
+      } catch (_) {}
+    }
 
     String? armorId = json['equippedLabArmorId'] as String?;
     if (armorId != null && (loadedCustom[armorId] ?? 0) <= 0) {
@@ -345,7 +366,7 @@ class RegionSave {
       iceHeals: ((json['iceHeals'] as num?)?.toInt() ?? 0).clamp(0, 99),
       fullHeals: ((json['fullHeals'] as num?)?.toInt() ?? 0).clamp(0, 99),
       fullRestores: ((json['fullRestores'] as num?)?.toInt() ?? 0).clamp(0, 99),
-      money: (json['money'] as num?)?.toInt() ?? 3000,
+      money: (json['money'] as num?)?.toInt() ?? 10000,
       encounterSteps: ((json['encounterSteps'] as num?)?.toInt() ?? 0)
           .clamp(0, maxEncounterSteps),
       badges: cleared.length,
@@ -368,7 +389,7 @@ class RegionSave {
       gymTodaySteps: gymSteps,
       customItems: loadedCustom,
       expShareEnabled:
-          cleared.contains(8) && (json['expShareEnabled'] == true),
+          cleared.contains(1) && (json['expShareEnabled'] == true),
       hasEarnedExpeditionMasterBall:
           json['hasEarnedExpeditionMasterBall'] == true,
       caughtExpeditionLegendaryIds:

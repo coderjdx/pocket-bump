@@ -5,6 +5,7 @@ import '../models/move.dart';
 import '../models/pokemon_instance.dart';
 import '../models/pokemon_species.dart';
 import '../models/trainer.dart';
+import '../services/gym_database.dart';
 import '../services/pokedex_database.dart';
 import '../services/sound_service.dart';
 import '../services/tm_service.dart';
@@ -359,9 +360,9 @@ class _BagScreenState extends State<BagScreen> {
                     ],
                   ),
                   const SizedBox(height: 3),
-                  const Text(
-                    'Defeat Giovanni at Viridian Gym (8th Gym) to unlock the EXP Share.',
-                    style: TextStyle(color: PokeColors.inkMuted, fontSize: 11),
+                  Text(
+                    'Defeat ${GymDatabase.gymsForRegion(trainer.activeRegion).first.leaderName} (${GymDatabase.gymsForRegion(trainer.activeRegion).first.name}, 1st Gym) to unlock the EXP Share.',
+                    style: const TextStyle(color: PokeColors.inkMuted, fontSize: 11),
                   ),
                 ],
               ),

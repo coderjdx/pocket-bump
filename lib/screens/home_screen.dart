@@ -17,6 +17,7 @@ import '../services/step_counter_service.dart';
 import '../widgets/hp_bar.dart';
 import '../widgets/nickname_dialog.dart';
 import '../widgets/poke_theme.dart';
+import '../widgets/save_transfer_dialog.dart';
 import '../widgets/pokemon_head_portrait.dart';
 import '../widgets/pokemon_sprite_image.dart';
 import '../widgets/pokeball_sprite.dart';
@@ -1878,7 +1879,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                       const SizedBox(height: 1),
                                       Text(
-                                        "Defeat ${GymDatabase.gymsForRegion(trainer.activeRegion).last.leaderName} (8th Gym) to unlock",
+                                        "Defeat ${GymDatabase.gymsForRegion(trainer.activeRegion).first.leaderName} (1st Gym) to unlock",
                                         style: const TextStyle(
                                           color: PokeColors.inkSubtle,
                                           fontSize: 10.5,
@@ -1910,6 +1911,27 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                     ),
                     const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () =>
+                            showSaveTransferDialog(context, trainer),
+                        icon: const Icon(Icons.qr_code_2_rounded, size: 17),
+                        label: const Text(
+                          "Transfer / Backup Save",
+                          style: TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: PokeColors.pokeBlueDark,
+                          side: const BorderSide(color: PokeColors.pokeBlue),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(

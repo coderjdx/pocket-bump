@@ -7,6 +7,7 @@ import '../models/trainer_avatar.dart';
 import '../services/pokedex_database.dart';
 import '../services/sound_service.dart';
 import '../widgets/poke_theme.dart';
+import '../widgets/save_transfer_dialog.dart';
 import '../widgets/pokemon_sprite_image.dart';
 import '../widgets/sound_controls.dart';
 import '../widgets/trainer_sprite.dart';
@@ -222,6 +223,25 @@ class _StarterSelectScreenState extends State<StarterSelectScreen> {
                 letterSpacing: 0.9,
               ),
             ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        TextButton.icon(
+          onPressed: () {
+            final trainer = Provider.of<Trainer>(context, listen: false);
+            showSaveTransferDialog(context, trainer, importOnly: true);
+          },
+          icon: const Icon(Icons.download_rounded, size: 16),
+          label: const Text(
+            "Import Existing Save Code",
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: PokeColors.pokeBlueDark,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           ),
         ),
       ],

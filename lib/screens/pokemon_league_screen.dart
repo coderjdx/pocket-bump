@@ -1382,7 +1382,7 @@ class _PokemonLeagueScreenState extends State<PokemonLeagueScreen> {
                     ],
                   ),
                 ),
-                if (gym.id == 8) ...[
+                if (gym.id == 1) ...[
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(12),

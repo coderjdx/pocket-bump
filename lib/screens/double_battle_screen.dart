@@ -2014,14 +2014,17 @@ class _DoubleBattleScreenState extends State<DoubleBattleScreen>
                         final oppBase = arenaAnchor.mapOpponent(w, h);
                         final playerBase = arenaAnchor.mapPlayer(w, h);
 
+                        final double oppPadCenterX =
+                            oppBase.dx.clamp(w * 0.56, w - 58.0 * vf);
+                        final double oppSpreadX = (25.0 * vf).clamp(20.0, 32.0);
                         final oppOffsets = [
                           Offset(
-                            (oppBase.dx - w * 0.21).clamp(w * 0.36, w - 70.0),
-                            oppBase.dy + 10.0 * vf,
+                            oppPadCenterX - oppSpreadX,
+                            oppBase.dy + 5.0 * vf,
                           ), // Opp Left (slot 2)
                           Offset(
-                            (oppBase.dx + w * 0.03).clamp(w * 0.56, w - 42.0),
-                            oppBase.dy - 14.0 * vf,
+                            oppPadCenterX + oppSpreadX,
+                            oppBase.dy - 6.0 * vf,
                           ), // Opp Right (slot 3)
                         ];
                         final playerOffsets = [
@@ -2035,8 +2038,8 @@ class _DoubleBattleScreenState extends State<DoubleBattleScreen>
                           ), // Player Right (slot 1)
                         ];
 
-                        final double oppMaxW = min(w * 0.31, 132.0 * vf);
-                        final double oppMaxH = min(max(78.0, h * 0.28), 118.0 * vf);
+                        final double oppMaxW = min(w * 0.27, 108.0 * vf);
+                        final double oppMaxH = min(max(72.0, h * 0.24), 102.0 * vf);
                         final double pMaxW = min(w * 0.38, 158.0 * vf);
                         final double pMaxH = min(max(92.0, h * 0.34), 142.0 * vf);
 
@@ -2048,7 +2051,7 @@ class _DoubleBattleScreenState extends State<DoubleBattleScreen>
                           layouts[s] = BattleSpriteMetrics.resolve(
                             speciesId: mon.species.id,
                             isBack: isBack,
-                            targetZoom: (isBack ? 1.46 : 1.12) * vf,
+                            targetZoom: (isBack ? 1.46 : 0.94) * vf,
                             maxWidth: isBack ? pMaxW : oppMaxW,
                             maxHeight: isBack ? pMaxH : oppMaxH,
                           );
@@ -2153,10 +2156,19 @@ class _DoubleBattleScreenState extends State<DoubleBattleScreen>
                             // Opponent Trainer(s) during intro & defeat
                             if (_showOpponentTrainerSprite)
                               Positioned(
-                                left: oppBase.dx -
-                                    (widget.partnerSpriteId != null
-                                        ? 102 * vf
-                                        : 59 * vf),
+                                left: (oppBase.dx -
+                                        (widget.partnerSpriteId != null
+                                            ? 102 * vf
+                                            : 59 * vf))
+                                    .clamp(
+                                        8.0,
+                                        max(
+                                            8.0,
+                                            w -
+                                                (widget.partnerSpriteId != null
+                                                    ? 204 * vf
+                                                    : 118 * vf) -
+                                                4.0)),
                                 top: oppBase.dy -
                                     (widget.partnerSpriteId != null
                                         ? 102 * vf
