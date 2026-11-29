@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../models/game_region.dart';
 import '../models/trainer.dart';
 import '../services/sound_service.dart';
 import 'poke_theme.dart';
