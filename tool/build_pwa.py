@@ -92,7 +92,35 @@ const CANVASKIT_DEFAULT = {json.dumps(canvaskit_default, indent=2)};
 const CANVASKIT_CHROMIUM = {json.dumps(canvaskit_chromium, indent=2)};
 const ASSET_MANIFEST = {json.dumps(asset_manifest, indent=2)};
 
-let precachePromise = null;
+let precacheEssentialPromise = null;
+let precacheRemainingPromise = null;
+
+const ESSENTIAL_EXACT = new Set([
+  "assets/assets/images/home_bg.png",
+  "assets/assets/images/bg_starter_select.png",
+  "assets/assets/images/bg_pokemon_center.png",
+  "assets/assets/images/bg_poke_mart.png",
+  "assets/assets/images/bg_pokemon_league.png",
+  "assets/assets/images/bg_pokedex.png",
+  "assets/assets/images/bg_pc_storage.png",
+  "assets/assets/images/bg_pokemon_lab.png",
+  "assets/assets/images/battle_bg_route.png",
+  "assets/assets/images/nurse_joy.png",
+  "assets/assets/images/trainers/male_red_front.png",
+  "assets/assets/images/trainers/male_red_back_0.png"
+]);
+
+function isEssentialAsset(relPath) {{
+  if (ESSENTIAL_EXACT.has(relPath)) return true;
+  if (
+    relPath.startsWith("assets/assets/images/balls/") ||
+    relPath.startsWith("assets/assets/images/badges/") ||
+    relPath.startsWith("assets/assets/audio/sfx/")
+  ) {{
+    return true;
+  }}
+  return false;
+}}
 
 function getRuntimeCanvaskitAssets() {{
   const ua = (self.navigator && self.navigator.userAgent) || "";
@@ -154,50 +182,43 @@ async function cacheCoreShell() {{
   await Promise.all(workers);
 }}
 
-async function precacheAllAssets() {{
-  if (precachePromise) {{
-    return precachePromise;
+function sleepMs(ms) {{
+  return new Promise(function(resolve) {{ setTimeout(resolve, ms); }});
+}}
+
+async function precacheAssetEntries(entries, batchSize, delayMs, emitToast) {{
+  const total = entries.length;
+  if (total === 0) return;
+
+  const cache = await caches.open(ASSET_CACHE);
+  const existingKeys = await cache.keys();
+  const existingSet = new Set();
+  for (let i = 0; i < existingKeys.length; i++) {{
+    existingSet.add(existingKeys[i].url);
   }}
 
-  precachePromise = (async function() {{
-    const entries = Object.entries(ASSET_MANIFEST);
-    const total = entries.length;
-    if (total === 0) {{
-      await broadcast({{ type: "PRECACHE_DONE", total: 0, cached: 0, downloaded: 0 }});
-      return;
+  const missing = [];
+  for (let i = 0; i < entries.length; i++) {{
+    const relPath = entries[i][0];
+    const hash = entries[i][1];
+    const keyUrl = assetCacheKey(relPath, hash);
+    if (!existingSet.has(keyUrl)) {{
+      missing.push([relPath, hash, keyUrl]);
     }}
+  }}
 
-    const cache = await caches.open(ASSET_CACHE);
-    const existingKeys = await cache.keys();
-    const existingSet = new Set();
-    for (let i = 0; i < existingKeys.length; i++) {{
-      existingSet.add(existingKeys[i].url);
-    }}
-
-    const missing = [];
-    for (let i = 0; i < entries.length; i++) {{
-      const relPath = entries[i][0];
-      const hash = entries[i][1];
-      const keyUrl = assetCacheKey(relPath, hash);
-      if (!existingSet.has(keyUrl)) {{
-        missing.push([relPath, hash, keyUrl]);
-      }}
-    }}
-
-    const alreadyCached = total - missing.length;
-    if (missing.length === 0) {{
+  if (missing.length === 0) {{
+    if (emitToast) {{
       await broadcast({{ type: "PRECACHE_DONE", total: total, cached: total, downloaded: 0 }});
-      return;
     }}
+    return;
+  }}
 
-    let downloaded = 0;
-    let processed = 0;
-    let cursor = 0;
-    const batchSize = 8;
-
-    async function worker() {{
-      while (cursor < missing.length) {{
-        const item = missing[cursor++];
+  let downloaded = 0;
+  for (let offset = 0; offset < missing.length; offset += batchSize) {{
+    const slice = missing.slice(offset, offset + batchSize);
+    await Promise.all(
+      slice.map(async function(item) {{
         const relPath = item[0];
         const keyUrl = item[2];
         try {{
@@ -209,35 +230,52 @@ async function precacheAllAssets() {{
             }} catch (_) {{}}
           }}
         }} catch (_) {{}}
-        processed++;
-        if (processed % 10 === 0 || processed === missing.length) {{
-          await broadcast({{
-            type: "PRECACHE_PROGRESS",
-            cached: alreadyCached + downloaded,
-            total: total,
-            downloaded: downloaded
-          }});
-        }}
-      }}
+      }})
+    );
+    if (delayMs > 0 && offset + batchSize < missing.length) {{
+      await sleepMs(delayMs);
     }}
+  }}
 
-    const workers = [];
-    for (let i = 0; i < Math.min(batchSize, missing.length); i++) {{
-      workers.push(worker());
-    }}
-    await Promise.all(workers);
-
+  if (emitToast && downloaded > 0) {{
     await broadcast({{
       type: "PRECACHE_DONE",
       total: total,
-      cached: alreadyCached + downloaded,
+      cached: (total - missing.length) + downloaded,
       downloaded: downloaded
     }});
-  }})().finally(function() {{
-    precachePromise = null;
-  }});
+  }}
+}}
 
-  return precachePromise;
+async function precacheEssentialAssets() {{
+  if (precacheEssentialPromise) {{
+    return precacheEssentialPromise;
+  }}
+  precacheEssentialPromise = (async function() {{
+    const entries = Object.entries(ASSET_MANIFEST).filter(function(entry) {{
+      return isEssentialAsset(entry[0]);
+    }});
+    await precacheAssetEntries(entries, 4, 0, false);
+  }})().finally(function() {{
+    precacheEssentialPromise = null;
+  }});
+  return precacheEssentialPromise;
+}}
+
+async function precacheRemainingAssets() {{
+  if (precacheRemainingPromise) {{
+    return precacheRemainingPromise;
+  }}
+  precacheRemainingPromise = (async function() {{
+    await precacheEssentialAssets();
+    const entries = Object.entries(ASSET_MANIFEST).filter(function(entry) {{
+      return !isEssentialAsset(entry[0]);
+    }});
+    await precacheAssetEntries(entries, 2, 150, true);
+  }})().finally(function() {{
+    precacheRemainingPromise = null;
+  }});
+  return precacheRemainingPromise;
 }}
 
 async function pruneOldCaches() {{
@@ -315,13 +353,9 @@ self.addEventListener("install", function(event) {{
 
 self.addEventListener("activate", function(event) {{
   event.waitUntil(
-    pruneOldCaches()
-      .then(function() {{
-        return self.clients.claim();
-      }})
-      .then(function() {{
-        precacheAllAssets();
-      }})
+    pruneOldCaches().then(function() {{
+      return self.clients.claim();
+    }})
   );
 }});
 
@@ -329,8 +363,10 @@ self.addEventListener("message", function(event) {{
   const data = event.data || {{}};
   if (data.type === "SKIP_WAITING") {{
     self.skipWaiting();
-  }} else if (data.type === "PRECACHE_ALL") {{
-    event.waitUntil(precacheAllAssets());
+  }} else if (data.type === "PRECACHE_ESSENTIAL") {{
+    event.waitUntil(precacheEssentialAssets());
+  }} else if (data.type === "PRECACHE_REMAINING" || data.type === "PRECACHE_ALL") {{
+    event.waitUntil(precacheRemainingAssets());
   }} else if (data.type === "GET_VERSION") {{
     const reply = {{ type: "VERSION", version: CACHE_VERSION }};
     if (event.ports && event.ports[0]) {{
@@ -520,11 +556,19 @@ UNIFIED_HEAD_SCRIPT = """<script>
         },autoHideMs);
       }
     }
-    function requestPrecache(reg){
+    function requestPrecache(reg, msgType){
       var sw=(reg&&(reg.active||reg.waiting||reg.installing))||navigator.serviceWorker.controller;
       if(sw&&typeof sw.postMessage==="function"){
-        try{sw.postMessage({type:"PRECACHE_ALL"});}catch(_){}
+        try{sw.postMessage({type:msgType||"PRECACHE_ESSENTIAL"});}catch(_){}
       }
+    }
+    var remainingScheduled=false;
+    function scheduleRemainingPrecache(reg){
+      if(remainingScheduled)return;
+      remainingScheduled=true;
+      setTimeout(function(){
+        requestPrecache(reg,"PRECACHE_REMAINING");
+      },12000);
     }
     navigator.serviceWorker.addEventListener("controllerchange",function(){
       if(hadController&&!reloading){
@@ -536,11 +580,8 @@ UNIFIED_HEAD_SCRIPT = """<script>
     navigator.serviceWorker.addEventListener("message",function(event){
       var data=event&&event.data;
       if(!data)return;
-      if(data.type==="PRECACHE_PROGRESS"&&data.downloaded>0&&data.total>0){
-        var pct=Math.min(100,Math.round((data.cached/data.total)*100));
-        showToast("Caching offline assets\\u2026 "+pct+"%",0);
-      }else if(data.type==="PRECACHE_DONE"&&(toastEl||data.downloaded>0)){
-        showToast("Offline ready \\u2713",2500);
+      if(data.type==="PRECACHE_DONE"&&data.downloaded>0){
+        showToast("Offline assets ready \\u2713",2500);
       }
     });
     window.addEventListener("load",function(){
@@ -550,11 +591,15 @@ UNIFIED_HEAD_SCRIPT = """<script>
           var nw=reg.installing;
           if(!nw)return;
           nw.addEventListener("statechange",function(){
-            if(nw.state==="activated"){requestPrecache(reg);}
+            if(nw.state==="activated"){
+              requestPrecache(reg,"PRECACHE_ESSENTIAL");
+              scheduleRemainingPrecache(reg);
+            }
           });
         });
         navigator.serviceWorker.ready.then(function(readyReg){
-          requestPrecache(readyReg);
+          requestPrecache(readyReg,"PRECACHE_ESSENTIAL");
+          scheduleRemainingPrecache(readyReg);
         });
         document.addEventListener("visibilitychange",function(){
           if(document.visibilityState==="visible"){
@@ -563,11 +608,25 @@ UNIFIED_HEAD_SCRIPT = """<script>
         });
         window.addEventListener("online",function(){
           try{reg.update();}catch(_){}
-          requestPrecache(reg);
+          requestPrecache(reg,"PRECACHE_ESSENTIAL");
+          scheduleRemainingPrecache(reg);
         });
       }).catch(function(_){});
     });
   }
+  var splashDismissed=false;
+  function dismissBootSplash(){
+    if(splashDismissed)return;
+    splashDismissed=true;
+    var el=document.getElementById("pb-boot-splash");
+    if(!el)return;
+    el.style.opacity="0";
+    setTimeout(function(){
+      if(el&&el.parentNode){el.parentNode.removeChild(el);}
+    },260);
+  }
+  window.addEventListener("flutter-first-frame",dismissBootSplash,{once:true});
+  setTimeout(dismissBootSplash,12000);
 })();
 (function(){
   if(window.__pbMotionInit)return;
@@ -717,6 +776,31 @@ def patch_index_html(web_dir: Path):
         html = html.replace("</head>", f"  {ios_tags}</head>", 1)
 
     html = html.replace("</head>", f"{UNIFIED_HEAD_SCRIPT}\n</head>", 1)
+
+    # Remove any prior boot splash if re-running build_pwa.py
+    html = re.sub(
+        r'<div id="pb-boot-splash"[\s\S]*?</div>\s*</div>\s*<style>@keyframes pbSplashPulse[\s\S]*?</style>\s*',
+        "",
+        html,
+    )
+    boot_splash = (
+        '<div id="pb-boot-splash" style="position:fixed;inset:0;z-index:2147483646;'
+        'background:radial-gradient(circle at 50% 35%,#132046 0%,#050C24 72%);'
+        'display:flex;flex-direction:column;align-items:center;justify-content:center;'
+        'font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#FFFFFF;'
+        'transition:opacity 0.25s ease;">'
+        '<img src="icons/Icon-192.png" alt="Pocket Bump" '
+        'style="width:88px;height:88px;border-radius:22px;box-shadow:0 12px 32px rgba(0,0,0,0.45);margin-bottom:16px;">'
+        '<div style="font-size:20px;font-weight:900;letter-spacing:2.2px;margin-bottom:6px;">POCKET BUMP</div>'
+        '<div style="font-size:12px;color:rgba(232,241,255,0.72);font-weight:600;margin-bottom:14px;">Starting game engine…</div>'
+        '<div style="width:168px;height:6px;background:rgba(255,255,255,0.14);border-radius:999px;overflow:hidden;">'
+        '<div style="width:55%;height:100%;background:linear-gradient(90deg,#EF5350,#42A5F5);border-radius:999px;'
+        'animation:pbSplashPulse 1.1s ease-in-out infinite alternate;"></div></div>'
+        '<style>@keyframes pbSplashPulse{from{transform:translateX(-25%);opacity:0.75;}to{transform:translateX(85%);opacity:1.0;}}</style>'
+        '</div>'
+    )
+    html = re.sub(r'(<body[^>]*>)', r'\1\n  ' + boot_splash, html, count=1)
+
     index_path.write_text(html, encoding="utf-8")
 
 

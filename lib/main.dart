@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'models/trainer.dart';
+import 'screens/boot_loading_screen.dart';
 import 'screens/starter_select_screen.dart';
 import 'screens/home_screen.dart';
 import 'widgets/poke_theme.dart';
@@ -11,6 +13,10 @@ import 'services/step_counter_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    PaintingBinding.instance.imageCache.maximumSize = 80;
+    PaintingBinding.instance.imageCache.maximumSizeBytes = 48 * 1024 * 1024;
+  }
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
@@ -31,7 +37,7 @@ class PocketBumpApp extends StatefulWidget {
 }
 
 class _PocketBumpAppState extends State<PocketBumpApp> with WidgetsBindingObserver {
-  bool _didPrecache = false;
+  bool _bootComplete = false;
 
   @override
   void initState() {
@@ -50,62 +56,6 @@ class _PocketBumpAppState extends State<PocketBumpApp> with WidgetsBindingObserv
     SoundService.instance.handleAppLifecycle(state);
     if (state == AppLifecycleState.resumed) {
       StepCounterService.onAppResumed();
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_didPrecache) {
-      _didPrecache = true;
-      _prewarmAssets();
-    }
-  }
-
-  void _prewarmAssets() {
-    const assetPaths = [
-      'assets/images/battle_bg_route.png',
-      'assets/images/battle_bg_cave.png',
-      'assets/images/battle_bg_beach.png',
-      'assets/images/battle_bg_forest.png',
-      'assets/images/battle_bg_volcano.png',
-      'assets/images/battle_bg_urban.png',
-      'assets/images/battle_bg_pvp_arena.png',
-      'assets/images/battle_bg_seafoam.png',
-      'assets/images/battle_bg_power_plant.png',
-      'assets/images/battle_bg_victory_road.png',
-      'assets/images/battle_bg_cerulean_cave.png',
-      'assets/images/rocket_balloon.png',
-      'assets/images/bg_expeditions.png',
-      'assets/images/battle_bg_gym_rock.png',
-      'assets/images/battle_bg_gym_water.png',
-      'assets/images/battle_bg_gym_electric.png',
-      'assets/images/battle_bg_gym_grass.png',
-      'assets/images/battle_bg_gym_poison.png',
-      'assets/images/battle_bg_gym_psychic.png',
-      'assets/images/battle_bg_gym_fire.png',
-      'assets/images/battle_bg_gym_ground.png',
-      'assets/images/home_bg.png',
-      'assets/images/bg_pokemon_center.png',
-      'assets/images/nurse_joy.png',
-      'assets/images/bg_poke_mart.png',
-      'assets/images/bg_pokemon_lab.png',
-      'assets/images/bg_pokemon_league.png',
-      'assets/images/bg_pokedex.png',
-      'assets/images/bg_pc_storage.png',
-      'assets/images/bg_bump_radar.png',
-      'assets/images/bg_starter_select.png',
-      'assets/images/badges/boulder_badge.png',
-      'assets/images/badges/cascade_badge.png',
-      'assets/images/badges/thunder_badge.png',
-      'assets/images/badges/rainbow_badge.png',
-      'assets/images/badges/soul_badge.png',
-      'assets/images/badges/marsh_badge.png',
-      'assets/images/badges/volcano_badge.png',
-      'assets/images/badges/earth_badge.png',
-    ];
-    for (final path in assetPaths) {
-      precacheImage(AssetImage(path), context).catchError((_) {});
     }
   }
 
@@ -154,9 +104,26 @@ class _PocketBumpAppState extends State<PocketBumpApp> with WidgetsBindingObserv
                 ),
               ),
             ),
-            home: trainer.party.isEmpty
-                ? const StarterSelectScreen()
-                : const HomeScreen(),
+            home: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              child: !_bootComplete
+                  ? BootLoadingScreen(
+                      key: const ValueKey('boot_loading'),
+                      trainer: trainer,
+                      onReady: () {
+                        if (mounted && !_bootComplete) {
+                          setState(() => _bootComplete = true);
+                        }
+                      },
+                    )
+                  : (trainer.party.isEmpty
+                      ? const StarterSelectScreen(
+                          key: ValueKey('starter_select'),
+                        )
+                      : const HomeScreen(
+                          key: ValueKey('home_screen'),
+                        )),
+            ),
             builder: (context, child) {
               if (child == null) return const SizedBox.shrink();
               final mediaQuery = MediaQuery.of(context);

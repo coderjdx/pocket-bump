@@ -277,7 +277,7 @@ class _RegionTravelScreenState extends State<RegionTravelScreen> {
         fit: StackFit.expand,
         children: [
           const PokeBackdrop(
-            assetPath: 'assets/images/bg_home.png',
+            assetPath: 'assets/images/home_bg.png',
             topOpacity: 0.20,
             midOpacity: 0.45,
             bottomOpacity: 0.88,
