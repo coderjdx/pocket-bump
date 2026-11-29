@@ -35,3 +35,9 @@ Stream<List<double>>? webDeviceMotionStream() => null;
 Future<bool> requestWebMotionPermission() async => true;
 
 String getWebMotionPermissionState() => 'granted';
+
+bool isNavigatorOnline() => true;
+
+void listenWebConnectivity({required void Function(bool isOnline) onChanged}) {}
+
+Future<bool> probeNetworkReachability() async => true;

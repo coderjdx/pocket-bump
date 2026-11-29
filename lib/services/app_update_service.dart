@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'connectivity_service.dart';
 import 'pvp_transport.dart';
 
 class AppUpdateInfo {
@@ -49,6 +50,8 @@ class AppUpdateService {
 
   static Future<AppUpdateInfo?> checkForUpdate({bool force = false}) async {
     if (_checkedThisSession && !force) return null;
+    final online = await ConnectivityService.instance.refresh(force: force);
+    if (!online) return null;
     _checkedThisSession = true;
 
     try {

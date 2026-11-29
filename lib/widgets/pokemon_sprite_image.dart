@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/pokemon_instance.dart';
 import '../models/pokemon_species.dart';
+import '../services/connectivity_service.dart';
 
 /// Offline-first animated Gen 5 Pokémon sprite widget.
 ///
@@ -96,20 +97,26 @@ class PokemonSpriteImage extends StatelessWidget {
       alignment: alignment,
       filterQuality: FilterQuality.none,
       gaplessPlayback: true,
-      errorBuilder: (_, __, ___) => Image.network(
-        fallbackNetworkUrl,
-        width: width,
-        height: height,
-        fit: fit,
-        alignment: alignment,
-        filterQuality: FilterQuality.none,
-        gaplessPlayback: true,
-        errorBuilder: (_, __, ___) => Icon(
+      errorBuilder: (_, __, ___) {
+        final fallbackIcon = Icon(
           Icons.catching_pokemon,
           size: fallbackIconSize,
           color: fallbackIconColor,
-        ),
-      ),
+        );
+        if (ConnectivityService.instance.isOffline) {
+          return fallbackIcon;
+        }
+        return Image.network(
+          fallbackNetworkUrl,
+          width: width,
+          height: height,
+          fit: fit,
+          alignment: alignment,
+          filterQuality: FilterQuality.none,
+          gaplessPlayback: true,
+          errorBuilder: (_, __, ___) => fallbackIcon,
+        );
+      },
     );
   }
 }

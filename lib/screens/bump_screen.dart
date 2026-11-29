@@ -6,6 +6,7 @@ import '../models/game_region.dart';
 import '../models/pokemon_instance.dart';
 import '../models/trainer.dart';
 import '../services/bump_service.dart';
+import '../services/connectivity_service.dart';
 import '../services/pokedex_database.dart';
 import '../services/pvp_link_service.dart';
 import '../services/pvp_transport.dart';
@@ -83,10 +84,35 @@ class _BumpScreenState extends State<BumpScreen>
       },
     );
 
+    ConnectivityService.instance.isOnlineListenable
+        .addListener(_onConnectivityChanged);
+    ConnectivityService.instance.refresh(force: true);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _initMatchmaker();
     });
+  }
+
+  void _onConnectivityChanged() {
+    if (!mounted) return;
+    final bool isOnline = ConnectivityService.instance.isOnline;
+    if (!isOnline) {
+      _matchmaker?.dispose();
+      _matchmaker = null;
+      setState(() {
+        _nearbyTrainers = const [];
+        if (_linkState == _BumpLinkState.linking ||
+            _linkState == _BumpLinkState.timedOut) {
+          _linkState = _BumpLinkState.scanning;
+        }
+      });
+    } else {
+      if (_matchmaker == null) {
+        _initMatchmaker();
+      }
+      setState(() {});
+    }
   }
 
   Future<void> _requestMotionPermission() async {
@@ -101,7 +127,7 @@ class _BumpScreenState extends State<BumpScreen>
 
   void _initMatchmaker() {
     final trainer = Provider.of<Trainer>(context, listen: false);
-    if (trainer.party.isEmpty) {
+    if (trainer.party.isEmpty || ConnectivityService.instance.isOffline) {
       return;
     }
 
@@ -185,6 +211,16 @@ class _BumpScreenState extends State<BumpScreen>
   void _triggerBumpLink() {
     if (_linkState == _BumpLinkState.linking ||
         _linkState == _BumpLinkState.matched) {
+      return;
+    }
+    if (ConnectivityService.instance.isOffline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              "Offline Mode active — connect to internet for Fist-Bump Link, or challenge Rival Blue (Solo AI) offline!"),
+          duration: Duration(seconds: 3),
+        ),
+      );
       return;
     }
     final trainer = Provider.of<Trainer>(context, listen: false);
@@ -424,6 +460,8 @@ class _BumpScreenState extends State<BumpScreen>
 
   @override
   void dispose() {
+    ConnectivityService.instance.isOnlineListenable
+        .removeListener(_onConnectivityChanged);
     if (_useFrontierParty && !_handedOffFrontierOverride) {
       Provider.of<Trainer>(context, listen: false).clearBattlePartyOverride();
     }
@@ -486,6 +524,9 @@ class _BumpScreenState extends State<BumpScreen>
   }
 
   Color _statusColorForState() {
+    if (ConnectivityService.instance.isOffline) {
+      return PokeColors.bagOrangeDark;
+    }
     switch (_linkState) {
       case _BumpLinkState.matched:
         return PokeColors.pokeGreen;
@@ -504,6 +545,9 @@ class _BumpScreenState extends State<BumpScreen>
   }
 
   String _topBadgeText() {
+    if (ConnectivityService.instance.isOffline) {
+      return "OFFLINE MODE • SOLO AI AVAILABLE";
+    }
     switch (_linkState) {
       case _BumpLinkState.matched:
         final verb =
@@ -533,6 +577,9 @@ class _BumpScreenState extends State<BumpScreen>
   }
 
   String _headlineText() {
+    if (ConnectivityService.instance.isOffline) {
+      return "OFFLINE MODE ACTIVE";
+    }
     switch (_linkState) {
       case _BumpLinkState.matched:
         return "LINK ESTABLISHED!";
@@ -561,6 +608,9 @@ class _BumpScreenState extends State<BumpScreen>
   }
 
   String _sublineText() {
+    if (ConnectivityService.instance.isOffline) {
+      return "Live Fist-Bump Link requires an internet connection. Tap Retry Connection below, or play Practice vs Rival Blue (Solo AI) offline!";
+    }
     switch (_linkState) {
       case _BumpLinkState.matched:
         return _selectedMode == BumpLinkMode.trade
@@ -1018,7 +1068,77 @@ class _BumpScreenState extends State<BumpScreen>
 
                     const Spacer(),
 
-                    if (_linkState == _BumpLinkState.timedOut) ...[
+                    if (ConnectivityService.instance.isOffline) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton.icon(
+                          onPressed: () async {
+                            SoundService.instance.playUiTap();
+                            final online = await ConnectivityService.instance
+                                .refresh(force: true);
+                            if (!context.mounted) return;
+                            if (!online) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                      "Still offline — Solo AI battle and all single-player modes work without internet."),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.wifi_find_rounded, size: 19),
+                          label: const Text(
+                            "OFFLINE MODE • RETRY CONNECTION",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: PokeColors.bagOrangeDark,
+                            foregroundColor: Colors.white,
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 44,
+                        child: OutlinedButton.icon(
+                          onPressed: _launchSoloPracticeBattle,
+                          icon: const Icon(Icons.smart_toy_outlined,
+                              color: PokeColors.pokeBlueDark, size: 17),
+                          label: Text(
+                            _selectedMode == BumpLinkMode.doubleBattle
+                                ? "PLAY OFFLINE VS RIVAL BLUE (2v2 DOUBLES)"
+                                : "PLAY OFFLINE VS RIVAL BLUE (SOLO AI)",
+                            style: const TextStyle(
+                              color: PokeColors.inkDark,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 11.5,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: PokeColors.cardWhite,
+                            side: const BorderSide(
+                              color: PokeColors.pokeBlue,
+                              width: 1.5,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ] else if (_linkState == _BumpLinkState.timedOut) ...[
                       SizedBox(
                         width: double.infinity,
                         height: 48,

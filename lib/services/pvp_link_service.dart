@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/pokemon_instance.dart';
 import '../models/trainer.dart';
+import 'connectivity_service.dart';
 import 'pvp_transport.dart';
 
 class PvpDeviceIdentity {
@@ -198,7 +199,7 @@ class PvpMatchSession {
   }
 
   void _openWebSocket() {
-    if (_disposed) return;
+    if (_disposed || ConnectivityService.instance.isOffline) return;
     _ws?.close();
     _ws = connectWebSocket(
       '$_baseWss/$_topic/ws',
@@ -213,7 +214,7 @@ class PvpMatchSession {
   }
 
   Future<void> _postPacket(Map<String, dynamic> payload) async {
-    if (_disposed) return;
+    if (_disposed || ConnectivityService.instance.isOffline) return;
     final encoded = jsonEncode(payload);
     final resp = await httpPostString('$_baseHttp/$_topic', encoded);
     if (resp != null && resp.isNotEmpty) {
@@ -227,7 +228,9 @@ class PvpMatchSession {
   }
 
   Future<void> _pollMessages() async {
-    if (_disposed || _pollInFlight) return;
+    if (_disposed || _pollInFlight || ConnectivityService.instance.isOffline) {
+      return;
+    }
     _pollInFlight = true;
     try {
       final body =
@@ -429,7 +432,7 @@ class PvpMatchSession {
   }
 
   void sendForfeit() {
-    if (_disposed) return;
+    if (_disposed || ConnectivityService.instance.isOffline) return;
     final payload = jsonEncode(<String, dynamic>{
       'kind': 'FORFEIT',
       'senderId': myDeviceId,
@@ -549,7 +552,7 @@ class PvpTradeSession {
   }
 
   void _openWebSocket() {
-    if (_disposed) return;
+    if (_disposed || ConnectivityService.instance.isOffline) return;
     _ws?.close();
     _ws = connectWebSocket(
       '$_baseWss/$_topic/ws',
@@ -662,7 +665,7 @@ class PvpTradeSession {
   }
 
   Future<void> _postRoom(Map<String, dynamic> payload) async {
-    if (_disposed) return;
+    if (_disposed || ConnectivityService.instance.isOffline) return;
     final resp = await httpPostString(
       '$_baseHttp/$_topic',
       jsonEncode(payload),
@@ -678,7 +681,9 @@ class PvpTradeSession {
   }
 
   Future<void> _pollRoom() async {
-    if (_disposed || _pollInFlight) return;
+    if (_disposed || _pollInFlight || ConnectivityService.instance.isOffline) {
+      return;
+    }
     _pollInFlight = true;
     try {
       final body = await httpGetString('$_baseHttp/$_topic/json?poll=1&since=all');
@@ -875,7 +880,7 @@ class PvpLobbyMatchmaker {
   }
 
   void _openWebSocket() {
-    if (_disposed || _matched) return;
+    if (_disposed || _matched || ConnectivityService.instance.isOffline) return;
     _ws?.close();
     _ws = connectWebSocket(
       '$_baseWss/$_lobbyTopic/ws',
@@ -975,7 +980,7 @@ class PvpLobbyMatchmaker {
   }
 
   Future<void> _postLobby(Map<String, dynamic> payload) async {
-    if (_disposed) return;
+    if (_disposed || ConnectivityService.instance.isOffline) return;
     final resp = await httpPostString(
       '$_baseHttp/$_lobbyTopic',
       jsonEncode(payload),
@@ -1013,7 +1018,12 @@ class PvpLobbyMatchmaker {
   }
 
   Future<void> _pollLobby() async {
-    if (_disposed || _matched || _pollInFlight) return;
+    if (_disposed ||
+        _matched ||
+        _pollInFlight ||
+        ConnectivityService.instance.isOffline) {
+      return;
+    }
     _pollInFlight = true;
     try {
       final body = await httpGetString(

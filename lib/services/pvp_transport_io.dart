@@ -126,3 +126,20 @@ Stream<List<double>>? webDeviceMotionStream() => null;
 Future<bool> requestWebMotionPermission() async => true;
 
 String getWebMotionPermissionState() => 'granted';
+
+bool isNavigatorOnline() => true;
+
+void listenWebConnectivity({required void Function(bool isOnline) onChanged}) {}
+
+Future<bool> probeNetworkReachability() async {
+  for (final host in const ['dns.google', 'api.github.com']) {
+    try {
+      final result = await InternetAddress.lookup(host)
+          .timeout(const Duration(seconds: 2));
+      if (result.isNotEmpty && result.first.rawAddress.isNotEmpty) {
+        return true;
+      }
+    } catch (_) {}
+  }
+  return false;
+}

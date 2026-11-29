@@ -7,6 +7,7 @@ import 'screens/boot_loading_screen.dart';
 import 'screens/starter_select_screen.dart';
 import 'screens/home_screen.dart';
 import 'widgets/poke_theme.dart';
+import 'services/connectivity_service.dart';
 import 'services/pvp_link_service.dart';
 import 'services/sound_service.dart';
 import 'services/step_counter_service.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+  await ConnectivityService.instance.init();
   await PvpDeviceIdentity.loadOrInit();
   await SoundService.instance.init();
   final savedTrainer = await Trainer.loadOrCreate();
@@ -55,6 +57,7 @@ class _PocketBumpAppState extends State<PocketBumpApp> with WidgetsBindingObserv
   void didChangeAppLifecycleState(AppLifecycleState state) {
     SoundService.instance.handleAppLifecycle(state);
     if (state == AppLifecycleState.resumed) {
+      ConnectivityService.instance.refresh(force: true);
       StepCounterService.onAppResumed();
     }
   }

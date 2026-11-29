@@ -143,3 +143,22 @@ String getWebMotionPermissionState() {
   } catch (_) {}
   return 'granted';
 }
+
+bool isNavigatorOnline() {
+  try {
+    return html.window.navigator.onLine ?? true;
+  } catch (_) {
+    return true;
+  }
+}
+
+void listenWebConnectivity({required void Function(bool isOnline) onChanged}) {
+  try {
+    html.window.onOnline.listen((_) => onChanged(true));
+    html.window.onOffline.listen((_) => onChanged(false));
+  } catch (_) {}
+}
+
+Future<bool> probeNetworkReachability() async {
+  return isNavigatorOnline();
+}

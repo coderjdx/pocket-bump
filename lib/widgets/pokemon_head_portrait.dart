@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/pokemon_instance.dart';
 import '../models/pokemon_type.dart';
+import '../services/connectivity_service.dart';
 import 'poke_theme.dart';
 import 'pokemon_sprite_image.dart';
 
@@ -51,17 +52,25 @@ class PokemonHeadPortrait extends StatelessWidget {
     Widget portraitImage = Transform.scale(
       scale: 1.38,
       alignment: const Alignment(0.0, -0.44),
-      child: Image.network(
-        pokemon.artworkUrl,
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.medium,
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return localPortraitFallback();
+      child: ValueListenableBuilder<bool>(
+        valueListenable: ConnectivityService.instance.isOnlineListenable,
+        builder: (context, isOnline, _) {
+          if (!isOnline) {
+            return localPortraitFallback();
+          }
+          return Image.network(
+            pokemon.artworkUrl,
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return localPortraitFallback();
+            },
+            errorBuilder: (_, __, ___) => localPortraitFallback(),
+          );
         },
-        errorBuilder: (_, __, ___) => localPortraitFallback(),
       ),
     );
 

@@ -10,6 +10,7 @@ import '../models/pokemon_instance.dart';
 import '../models/pokemon_type.dart';
 import '../models/trainer.dart';
 import '../services/app_update_service.dart';
+import '../services/connectivity_service.dart';
 import '../services/gym_database.dart';
 import '../services/pokedex_database.dart';
 import '../services/sound_service.dart';
@@ -424,6 +425,62 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
           const Spacer(),
+          ValueListenableBuilder<bool>(
+            valueListenable: ConnectivityService.instance.isOnlineListenable,
+            builder: (context, isOnline, _) {
+              if (isOnline) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: InkWell(
+                  onTap: () async {
+                    SoundService.instance.playUiTap();
+                    final online = await ConnectivityService.instance
+                        .refresh(force: true);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          online
+                              ? "Back online! All online features enabled."
+                              : "Offline Mode active — single-player adventure works fully offline!",
+                        ),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(9),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 7, vertical: 3.5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8E1),
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(
+                        color: PokeColors.bagOrangeDark.withOpacity(0.65),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.wifi_off_rounded,
+                            size: 11, color: PokeColors.bagOrangeDark),
+                        SizedBox(width: 3),
+                        Text(
+                          "OFFLINE",
+                          style: TextStyle(
+                            color: PokeColors.bagOrangeDark,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
           ValueListenableBuilder<StepSyncState>(
             valueListenable: StepCounterService.syncState,
             builder: (context, sync, _) {

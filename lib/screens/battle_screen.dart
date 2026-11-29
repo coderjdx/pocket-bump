@@ -14,6 +14,7 @@ import '../models/trainer.dart';
 import '../services/battle_arena_layout.dart';
 import '../services/battle_engine.dart';
 import '../services/battle_sprite_metrics.dart';
+import '../services/connectivity_service.dart';
 import '../services/item_drop_service.dart';
 import '../services/pokedex_database.dart';
 import '../services/pvp_link_service.dart';
@@ -4533,19 +4534,25 @@ class _BattleScreenState extends State<BattleScreen> with TickerProviderStateMix
       alignment: Alignment.bottomCenter,
       filterQuality: FilterQuality.none,
       gaplessPlayback: true,
-      errorBuilder: (ctx, err, stack) => Image.network(
-        fallbackUrl,
-        width: fallbackBoxSize,
-        height: fallbackBoxSize,
-        fit: BoxFit.contain,
-        alignment: Alignment.bottomCenter,
-        filterQuality: FilterQuality.none,
-        errorBuilder: (c, e, s) => Icon(
+      errorBuilder: (ctx, err, stack) {
+        final fallbackIcon = Icon(
           Icons.catching_pokemon,
           size: (height * 0.65).clamp(24.0, 80.0),
           color: Colors.white,
-        ),
-      ),
+        );
+        if (ConnectivityService.instance.isOffline) {
+          return fallbackIcon;
+        }
+        return Image.network(
+          fallbackUrl,
+          width: fallbackBoxSize,
+          height: fallbackBoxSize,
+          fit: BoxFit.contain,
+          alignment: Alignment.bottomCenter,
+          filterQuality: FilterQuality.none,
+          errorBuilder: (c, e, s) => fallbackIcon,
+        );
+      },
     );
 
     final animatedSprite = AnimatedBuilder(
