@@ -167,7 +167,7 @@ class _BootLoadingScreenState extends State<BootLoadingScreen>
   Widget build(BuildContext context) {
     final int pct = (_progress * 100).round().clamp(0, 100);
     return Scaffold(
-      backgroundColor: PokeColors.navyHeader,
+      backgroundColor: const Color(0xFF050C24),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
