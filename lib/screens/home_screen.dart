@@ -351,232 +351,363 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ─── 1. POKÉ RED TOP HUD BAR ──────────────────────────────────────────────
-  Widget _buildTopHudBar(Trainer trainer) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [PokeColors.pokeRed, PokeColors.pokeRedDark],
+  Widget _buildHudBrandTitle() {
+    return const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.catching_pokemon, color: Colors.white, size: 18),
+        SizedBox(width: 6),
+        Text(
+          "POCKET BUMP",
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+            fontSize: 13,
+            letterSpacing: 0.9,
+          ),
         ),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.white.withOpacity(0.85), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: PokeColors.pokeRedDark.withOpacity(0.35),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+      ],
+    );
+  }
+
+  Widget _buildHudRegionVersionPill(Trainer trainer) {
+    final version = trainer.gameVersion;
+    if (version == null) return const SizedBox.shrink();
+    return InkWell(
+      onTap: () {
+        SoundService.instance.playUiTap();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const RegionTravelScreen(),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.catching_pokemon, color: Colors.white, size: 19),
-          const SizedBox(width: 6),
-          const Text(
-            "POCKET BUMP",
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 13,
-              letterSpacing: 0.9,
-            ),
-          ),
-          if (trainer.gameVersion != null) ...[
-            const SizedBox(width: 6),
-            InkWell(
-              onTap: () {
-                SoundService.instance.playUiTap();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const RegionTravelScreen(),
-                  ),
-                );
-              },
-              borderRadius: BorderRadius.circular(6),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.22),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.white.withOpacity(0.45)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      "${trainer.activeRegion.displayName.toUpperCase()} • ${trainer.gameVersion!.shortLabel}",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 8.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                    if (trainer.isRegionUnlocked(GameRegion.johto)) ...[
-                      const SizedBox(width: 3),
-                      const Icon(Icons.public_rounded,
-                          color: Colors.white, size: 10),
-                    ],
-                  ],
-                ),
+        );
+      },
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.22),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Colors.white.withOpacity(0.45)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "${trainer.activeRegion.displayName.toUpperCase()} • ${version.shortLabel}",
+              maxLines: 1,
+              softWrap: false,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 8.5,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.4,
               ),
             ),
+            if (trainer.isRegionUnlocked(GameRegion.johto)) ...[
+              const SizedBox(width: 3),
+              const Icon(Icons.public_rounded, color: Colors.white, size: 10),
+            ],
           ],
-          const Spacer(),
-          ValueListenableBuilder<bool>(
-            valueListenable: ConnectivityService.instance.isOnlineListenable,
-            builder: (context, isOnline, _) {
-              if (isOnline) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: InkWell(
-                  onTap: () async {
-                    SoundService.instance.playUiTap();
-                    final online = await ConnectivityService.instance
-                        .refresh(force: true);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          online
-                              ? "Back online! All online features enabled."
-                              : "Offline Mode active — single-player adventure works fully offline!",
-                        ),
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(9),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 7, vertical: 3.5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF8E1),
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(
-                        color: PokeColors.bagOrangeDark.withOpacity(0.65),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.wifi_off_rounded,
-                            size: 11, color: PokeColors.bagOrangeDark),
-                        SizedBox(width: 3),
-                        Text(
-                          "OFFLINE",
-                          style: TextStyle(
-                            color: PokeColors.bagOrangeDark,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ],
-                    ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHudOfflinePill() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: ConnectivityService.instance.isOnlineListenable,
+      builder: (context, isOnline, _) {
+        if (isOnline) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: InkWell(
+            onTap: () async {
+              SoundService.instance.playUiTap();
+              final online =
+                  await ConnectivityService.instance.refresh(force: true);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    online
+                        ? "Back online! All online features enabled."
+                        : "Offline Mode active — single-player adventure works fully offline!",
                   ),
+                  duration: const Duration(seconds: 2),
                 ),
               );
             },
-          ),
-          ValueListenableBuilder<StepSyncState>(
-            valueListenable: StepCounterService.syncState,
-            builder: (context, sync, _) {
-              final Color pillColor;
-              final IconData pillIcon;
-              switch (sync.status) {
-                case StepSyncStatus.syncedHealthAndSensor:
-                case StepSyncStatus.syncedHealthOnly:
-                  pillColor = PokeColors.pokeGreenDark;
-                  pillIcon = Icons.sync_rounded;
-                  break;
-                case StepSyncStatus.syncedSensorOnly:
-                  pillColor = PokeColors.pokeBlueDark;
-                  pillIcon = Icons.sensors_rounded;
-                  break;
-                case StepSyncStatus.syncing:
-                case StepSyncStatus.needsPermission:
-                  pillColor = PokeColors.bagOrangeDark;
-                  pillIcon = Icons.touch_app_rounded;
-                  break;
-                case StepSyncStatus.webPreview:
-                case StepSyncStatus.unavailable:
-                  pillColor = PokeColors.inkMuted;
-                  pillIcon = Icons.sensors_off_rounded;
-                  break;
-              }
-              return Tooltip(
-                message: sync.detail,
-                child: InkWell(
-                  onTap: _handleManualStepSync,
-                  borderRadius: BorderRadius.circular(9),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 7, vertical: 3.5),
-                    decoration: BoxDecoration(
-                      color: PokeColors.cardWhite,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: pillColor.withOpacity(0.5)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(pillIcon, size: 11, color: pillColor),
-                        const SizedBox(width: 3),
-                        Text(
-                          sync.label,
-                          style: TextStyle(
-                            color: pillColor,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 8.8,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ],
+            borderRadius: BorderRadius.circular(9),
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E1),
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(
+                  color: PokeColors.bagOrangeDark.withOpacity(0.65),
+                ),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.wifi_off_rounded,
+                      size: 11, color: PokeColors.bagOrangeDark),
+                  SizedBox(width: 3),
+                  Text(
+                    "OFFLINE",
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      color: PokeColors.bagOrangeDark,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.3,
                     ),
                   ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: 6),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-            decoration: BoxDecoration(
-              color: PokeColors.cardWhite,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: PokeColors.badgeGold, width: 1.3),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  "₽",
-                  style: TextStyle(
-                    color: PokeColors.badgeGoldDark,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 11,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                Text(
-                  "${trainer.money}",
-                  style: const TextStyle(
-                    color: PokeColors.inkDark,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-          const SizedBox(width: 6),
-          const SoundToggleButton(size: 14),
+        );
+      },
+    );
+  }
+
+  Widget _buildHudStepSyncPill() {
+    return ValueListenableBuilder<StepSyncState>(
+      valueListenable: StepCounterService.syncState,
+      builder: (context, sync, _) {
+        final Color pillColor;
+        final IconData pillIcon;
+        switch (sync.status) {
+          case StepSyncStatus.syncedHealthAndSensor:
+          case StepSyncStatus.syncedHealthOnly:
+            pillColor = PokeColors.pokeGreenDark;
+            pillIcon = Icons.sync_rounded;
+            break;
+          case StepSyncStatus.syncedSensorOnly:
+            pillColor = PokeColors.pokeBlueDark;
+            pillIcon = Icons.sensors_rounded;
+            break;
+          case StepSyncStatus.syncing:
+          case StepSyncStatus.needsPermission:
+            pillColor = PokeColors.bagOrangeDark;
+            pillIcon = Icons.touch_app_rounded;
+            break;
+          case StepSyncStatus.webPreview:
+          case StepSyncStatus.unavailable:
+            pillColor = PokeColors.inkMuted;
+            pillIcon = Icons.sensors_off_rounded;
+            break;
+        }
+        return Tooltip(
+          message: sync.detail,
+          child: InkWell(
+            onTap: _handleManualStepSync,
+            borderRadius: BorderRadius.circular(9),
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
+              decoration: BoxDecoration(
+                color: PokeColors.cardWhite,
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: pillColor.withOpacity(0.5)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(pillIcon, size: 11, color: pillColor),
+                  const SizedBox(width: 3),
+                  Text(
+                    sync.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      color: pillColor,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 8.8,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHudMoneyPill(Trainer trainer) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+      decoration: BoxDecoration(
+        color: PokeColors.cardWhite,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: PokeColors.badgeGold, width: 1.3),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            "₽",
+            style: TextStyle(
+              color: PokeColors.badgeGoldDark,
+              fontWeight: FontWeight.w900,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(width: 2),
+          Text(
+            "${trainer.money}",
+            maxLines: 1,
+            softWrap: false,
+            style: const TextStyle(
+              color: PokeColors.inkDark,
+              fontWeight: FontWeight.w900,
+              fontSize: 11,
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildTopHudBar(Trainer trainer) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isWide = constraints.maxWidth >= 500;
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: isWide ? 11 : 10,
+            vertical: isWide ? 8 : 7,
+          ),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [PokeColors.pokeRed, PokeColors.pokeRedDark],
+            ),
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.85),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: PokeColors.pokeRedDark.withOpacity(0.35),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: isWide
+              ? Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildHudBrandTitle(),
+                              if (trainer.gameVersion != null) ...[
+                                const SizedBox(width: 6),
+                                _buildHudRegionVersionPill(trainer),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildHudOfflinePill(),
+                        _buildHudStepSyncPill(),
+                        const SizedBox(width: 6),
+                        _buildHudMoneyPill(trainer),
+                        const SizedBox(width: 6),
+                        const SoundToggleButton(size: 14),
+                      ],
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          flex: 5,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: _buildHudBrandTitle(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          flex: 5,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _buildHudMoneyPill(trainer),
+                                const SizedBox(width: 6),
+                                const SoundToggleButton(size: 14),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if (trainer.gameVersion != null) ...[
+                          Flexible(
+                            flex: 5,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: _buildHudRegionVersionPill(trainer),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ] else
+                          const SizedBox.shrink(),
+                        Flexible(
+                          flex: 6,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _buildHudOfflinePill(),
+                                _buildHudStepSyncPill(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+        );
+      },
     );
   }
 
@@ -604,43 +735,65 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             // Compact Top Trainer Meta Strip
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildMiniMetaPill(
-                  icon: Icons.menu_book_rounded,
-                  color: PokeColors.pokeRed,
-                  text:
-                      "DEX ${trainer.caughtCount}/${PokedexDatabase.gen1TotalSpecies}",
-                ),
-                const SizedBox(width: 6),
-                _buildMiniMetaPill(
-                  icon: Icons.directions_walk_rounded,
-                  color: PokeColors.pokeGreenDark,
-                  text: "${trainer.todaySteps} STEPS",
-                ),
-                const Spacer(),
-                InkWell(
-                  onTap: () {
-                    SoundService.instance.playUiTap();
-                    _openTrainerInfoSheet(trainer);
-                  },
-                  borderRadius: BorderRadius.circular(9),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                    decoration: BoxDecoration(
-                      color: PokeColors.pokeBlue.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(
-                        color: PokeColors.pokeBlue.withOpacity(0.55),
-                      ),
+                Flexible(
+                  flex: 6,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildMiniMetaPill(
+                          icon: Icons.menu_book_rounded,
+                          color: PokeColors.pokeRed,
+                          text:
+                              "DEX ${trainer.caughtCount}/${PokedexDatabase.gen1TotalSpecies}",
+                        ),
+                        const SizedBox(width: 6),
+                        _buildMiniMetaPill(
+                          icon: Icons.directions_walk_rounded,
+                          color: PokeColors.pokeGreenDark,
+                          text: "${trainer.todaySteps} STEPS",
+                        ),
+                      ],
                     ),
-                    child: Text(
-                      "OBEY Lv.${trainer.maxObedienceLevel}",
-                      style: const TextStyle(
-                        color: PokeColors.pokeBlueDark,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 9.2,
-                        letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 4,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: InkWell(
+                      onTap: () {
+                        SoundService.instance.playUiTap();
+                        _openTrainerInfoSheet(trainer);
+                      },
+                      borderRadius: BorderRadius.circular(9),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3.5),
+                        decoration: BoxDecoration(
+                          color: PokeColors.pokeBlue.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(
+                            color: PokeColors.pokeBlue.withOpacity(0.55),
+                          ),
+                        ),
+                        child: Text(
+                          "OBEY Lv.${trainer.maxObedienceLevel}",
+                          maxLines: 1,
+                          softWrap: false,
+                          style: const TextStyle(
+                            color: PokeColors.pokeBlueDark,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 9.2,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
                       ),
                     ),
                   ),
